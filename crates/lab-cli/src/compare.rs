@@ -1,7 +1,8 @@
 use std::path::Path;
 
-use anyhow::{Context, Result};
-use image::{DynamicImage, ImageReader};
+use anyhow::Result;
+
+use crate::files::open;
 
 pub fn run(reference: &Path, image: &Path, json: bool) -> Result<()> {
     let q = batash_metrics::compare(&open(reference)?, &open(image)?)?;
@@ -22,13 +23,4 @@ pub fn run(reference: &Path, image: &Path, json: bool) -> Result<()> {
         q.hf_energy_delta * 100.0
     );
     Ok(())
-}
-
-fn open(path: &Path) -> Result<DynamicImage> {
-    let context = || format!("cannot open {}", path.display());
-    ImageReader::open(path)
-        .and_then(ImageReader::with_guessed_format)
-        .with_context(context)?
-        .decode()
-        .with_context(context)
 }

@@ -1,7 +1,9 @@
 use std::{fs, path::Path};
 
 use anyhow::{Context, Result};
-use batash_transforms::{strip_bytes, write_new};
+use batash_transforms::strip_bytes;
+
+use crate::files::write_artifact;
 
 pub fn run(path: &Path, out_dir: &Path) -> Result<()> {
     strip(path, out_dir).with_context(|| format!("cannot strip {}", path.display()))
@@ -11,15 +13,7 @@ fn strip(path: &Path, out_dir: &Path) -> Result<()> {
     let source = fs::read(path)?;
     let outcome = strip_bytes(&source)?;
 
-    let mut name = path.file_stem().context("not a file name")?.to_owned();
-    name.push(".clean");
-    if let Some(extension) = path.extension() {
-        name.push(".");
-        name.push(extension);
-    }
-    let out = out_dir.join(name);
-    fs::create_dir_all(out_dir)?;
-    write_new(&out, &outcome.bytes).with_context(|| format!("cannot write {}", out.display()))?;
+    let out = write_artifact(path, out_dir, "clean", path.extension(), &outcome.bytes)?;
 
     println!("{} -> {}", path.display(), out.display());
     for part in &outcome.removed {

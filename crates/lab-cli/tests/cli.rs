@@ -84,3 +84,47 @@ fn compare_reports_scores_and_rejects_other_sizes() {
 
     assert!(!batash(&["compare".as_ref(), &a, &small]).status.success());
 }
+
+#[test]
+fn watermark_commands_work_together() {
+    let dir = tempfile::tempdir().unwrap();
+    let photos = dir.path().join("photos");
+    fs::create_dir(&photos).unwrap();
+    for n in 1..=4_u32 {
+        image::RgbImage::from_fn(128, 128, |x, y| {
+            image::Rgb([
+                (x * n / 2) as u8,
+                (y + 20 * n) as u8,
+                (x * y / 64 % 256) as u8,
+            ])
+        })
+        .save(photos.join(format!("{n}.png")))
+        .unwrap();
+    }
+
+    let args: [&Path; 3] = ["calibrate".as_ref(), "--json".as_ref(), &photos];
+    let out = batash(&args);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        out.stdout,
+        batash(&args).stdout,
+        "calibration must be repeatable"
+    );
+    let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["held_out"]["separated"], true, "{report}");
+    assert_eq!(report["held_out"]["images"], 2);
+    assert_eq!(report["held_out"]["null_trials"], 2000);
+
+    let one = photos.join("1.png");
+    assert!(!batash(&["calibrate".as_ref(), &one]).status.success());
+
+    let key: [&Path; 2] = ["--key".as_ref(), "7".as_ref()];
+    let embed: [&Path; 4] = ["embed".as_ref(), &one, "--out-dir".as_ref(), dir.path()];
+    assert!(batash(&[&embed[..], &key].concat()).status.success());
+    let detect = |path: &Path| {
+        let out = batash(&[&["detect".as_ref(), path], &key[..]].concat());
+        String::from_utf8(out.stdout).unwrap()
+    };
+    assert!(detect(&dir.path().join("1.marked.png")).contains(": DETECTED"));
+    assert!(detect(&one).contains("not detected"));
+}

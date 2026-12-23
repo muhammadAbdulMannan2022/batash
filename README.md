@@ -31,6 +31,13 @@ cargo build --release
 
 # PSNR, SSIM, MS-SSIM and high-frequency change between two same-size images
 ./target/release/batash compare original.png changed.png
+
+# Embed the open test watermark, then look for it
+./target/release/batash embed photo.webp --key 42
+./target/release/batash detect artifacts/photo.marked.png --key 42
+
+# Measure how well the detector separates marked and clean images
+./target/release/batash calibrate samples/
 ```
 
 JPEG, PNG and WebP are supported. `strip` removes EXIF, XMP, C2PA/JUMBF, IPTC, text, unrecognized blocks and appended data. It copies the remaining bytes unchanged, so pixels are not re-encoded, and it keeps the color profile. C2PA manifests are detected, but their signatures are not validated.
@@ -42,7 +49,9 @@ Stripping metadata does not affect watermarks carried in the pixels.
 - `crates/metrics` - Hashes, spectral statistics, PSNR, SSIM and MS-SSIM.
 - `crates/transforms` - Metadata scanning and stripping. Planned: perturbations, filters, re-encoding.
 - `crates/lab-cli` - The `batash` command. Planned: `sweep` and `pareto`.
-- `crates/watermark` (planned) - An open watermark baseline and its detector.
+- `crates/watermark` - An open spread-spectrum DCT watermark and its detector.
+
+The watermark is a measuring baseline, not a security feature: anyone with the key can detect or remove it, and it does not survive cropping or resizing. Results for it say nothing about closed systems such as SynthID.
 
 ## Determinism and safety
 
@@ -54,7 +63,7 @@ Stripping metadata does not affect watermarks carried in the pixels.
 
 ## Status
 
-Early development. `inspect`, `strip` and `compare` work; the watermark baseline, `sweep` and `pareto` are not implemented yet.
+Early development. `inspect`, `strip`, `compare` and the watermark commands work; `sweep` and `pareto` are not implemented yet.
 
 ## Contributing
 

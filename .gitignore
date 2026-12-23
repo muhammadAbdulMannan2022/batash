@@ -9,6 +9,9 @@
 *.jsonl
 *.csv
 
+# Local test photos
+/samples/
+
 # Local draft and scratch material
 /docdraft/
 

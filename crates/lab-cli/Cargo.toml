@@ -17,8 +17,10 @@ workspace = true
 anyhow.workspace = true
 batash-metrics.workspace = true
 batash-transforms.workspace = true
+batash-watermark.workspace = true
 clap.workspace = true
 image.workspace = true
+rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

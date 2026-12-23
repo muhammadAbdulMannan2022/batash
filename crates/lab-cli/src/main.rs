@@ -1,11 +1,15 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
+use batash_watermark::DEFAULT_STRENGTH;
 use clap::{Parser, Subcommand};
 
+mod calibrate;
 mod compare;
+mod files;
 mod inspect;
 mod strip;
+mod watermark;
 
 /// Image forensics and watermark robustness lab.
 #[derive(Parser)]
@@ -40,6 +44,48 @@ enum Command {
         #[arg(long, default_value = "artifacts")]
         out_dir: PathBuf,
     },
+    /// Write an 8-bit PNG copy carrying the open test watermark
+    Embed {
+        image: PathBuf,
+        #[arg(long)]
+        key: u64,
+        /// Amplitude in 8-bit brightness steps
+        #[arg(long, default_value_t = DEFAULT_STRENGTH)]
+        strength: f64,
+        #[arg(long, default_value = "artifacts")]
+        out_dir: PathBuf,
+    },
+    /// Look for the open test watermark
+    Detect {
+        image: PathBuf,
+        #[arg(long)]
+        key: u64,
+        /// Scores above this count as detected; `calibrate` suggests a value
+        #[arg(long, default_value_t = 5.0)]
+        threshold: f64,
+    },
+    /// Measure how well the detector separates marked images from clean ones
+    ///
+    /// Every second image is held out: it plays no part in choosing the
+    /// threshold and is only used to test it.
+    Calibrate {
+        /// Unmarked images, or directories of them
+        #[arg(required = true)]
+        images: Vec<PathBuf>,
+        #[arg(long, default_value_t = 42)]
+        key: u64,
+        #[arg(long, default_value_t = DEFAULT_STRENGTH)]
+        strength: f64,
+        /// Wrong keys to try on each clean image
+        #[arg(long, default_value_t = 1000)]
+        null_keys: u64,
+        /// False-positive rate to aim for
+        #[arg(long, default_value_t = 0.001)]
+        fpr: f64,
+        /// Print a JSON object
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 fn main() -> Result<()> {
@@ -55,5 +101,32 @@ fn main() -> Result<()> {
         Command::Strip { images, out_dir } => images
             .iter()
             .try_for_each(|path| strip::run(path, &out_dir)),
+        Command::Embed {
+            image,
+            key,
+            strength,
+            out_dir,
+        } => watermark::embed(&image, key, strength, &out_dir),
+        Command::Detect {
+            image,
+            key,
+            threshold,
+        } => watermark::detect(&image, key, threshold),
+        Command::Calibrate {
+            images,
+            key,
+            strength,
+            null_keys,
+            fpr,
+            json,
+        } => {
+            let settings = calibrate::Settings {
+                key,
+                strength,
+                null_keys,
+                false_positive_rate: fpr,
+            };
+            calibrate::run(&images, &settings, json)
+        }
     }
 }

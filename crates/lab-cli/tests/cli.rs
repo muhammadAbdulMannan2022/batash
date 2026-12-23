@@ -58,3 +58,29 @@ fn unsupported_files_fail_with_a_message() {
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("not a JPEG, PNG or WebP"));
 }
+
+#[test]
+fn compare_reports_scores_and_rejects_other_sizes() {
+    let dir = tempfile::tempdir().unwrap();
+    let save = |name: &str, side, value| {
+        let path = dir.path().join(name);
+        image::GrayImage::from_pixel(side, side, image::Luma([value]))
+            .save(&path)
+            .unwrap();
+        path
+    };
+    let (a, b, small) = (
+        save("a.png", 32, 100),
+        save("b.png", 32, 110),
+        save("c.png", 16, 100),
+    );
+
+    let out = batash(&["compare".as_ref(), "--json".as_ref(), &a, &b]);
+    assert!(out.status.success(), "{out:?}");
+    let q: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert!((q["psnr"].as_f64().unwrap() - 20.0 * 25.5_f64.log10()).abs() < 1e-9);
+    assert_eq!(q["identical"], false);
+    assert!(q["ms_ssim"].is_null());
+
+    assert!(!batash(&["compare".as_ref(), &a, &small]).status.success());
+}

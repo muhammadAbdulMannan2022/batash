@@ -1,7 +1,7 @@
 use std::{fs, io::Cursor, path::Path};
 
 use anyhow::{Context, Result};
-use batash_metrics::{SpectralSummary, luma_over_white, sha256_hex, spectral_summary};
+use batash_metrics::{Plane, SpectralSummary, sha256_hex, spectral_summary};
 use batash_transforms::{ExifSummary, Format, PartKind, exif_summary, scan};
 use image::{ImageDecoder, ImageReader};
 use serde::Serialize;
@@ -77,7 +77,7 @@ fn inspect(path: &Path) -> Result<Report> {
                 bytes: p.range.len(),
             })
             .collect(),
-        spectrum: spectral_summary(&luma_over_white(&image), width as usize, height as usize),
+        spectrum: spectral_summary(&Plane::luma(&image)),
     })
 }
 

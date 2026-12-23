@@ -92,6 +92,7 @@ dependencies = [
  "rustfft",
  "serde",
  "sha2",
+ "thiserror",
 ]
 
 [[package]]

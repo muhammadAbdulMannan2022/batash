@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 
+mod compare;
 mod inspect;
 mod strip;
 
@@ -24,6 +25,14 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Measure how far an image is from a reference of the same size
+    Compare {
+        reference: PathBuf,
+        image: PathBuf,
+        /// Print a JSON object
+        #[arg(long)]
+        json: bool,
+    },
     /// Write a copy without metadata, leaving the pixels and the original as they are
     Strip {
         #[arg(required = true)]
@@ -38,6 +47,11 @@ fn main() -> Result<()> {
         Command::Inspect { images, json } => {
             images.iter().try_for_each(|path| inspect::run(path, json))
         }
+        Command::Compare {
+            reference,
+            image,
+            json,
+        } => compare::run(&reference, &image, json),
         Command::Strip { images, out_dir } => images
             .iter()
             .try_for_each(|path| strip::run(path, &out_dir)),

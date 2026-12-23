@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="The steps of a sweep, from your photo to the results file" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>The steps of a sweep, from your photo to the results file</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c5c5c"/></marker></defs>
+<rect width="900" height="400" rx="8" fill="#ffffff"/>
+<rect x="20" y="40" width="170" height="84" rx="8" fill="#ffffff" stroke="#c9c9c9"></rect>
+<text x="105.0" y="78.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">Your photo</text>
+<text x="105.0" y="97.0" font-size="13" fill="#5c5c5c" text-anchor="middle">never modified</text>
+<rect x="250" y="40" width="170" height="84" rx="8" fill="#f3f4f6" stroke="#c9c9c9"></rect>
+<text x="335.0" y="69.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">1. Strip</text>
+<text x="335.0" y="88.0" font-size="13" fill="#5c5c5c" text-anchor="middle">remove metadata,</text>
+<text x="335.0" y="105.0" font-size="13" fill="#5c5c5c" text-anchor="middle">then verify</text>
+<rect x="480" y="40" width="170" height="84" rx="8" fill="#f3f4f6" stroke="#c9c9c9"></rect>
+<text x="565.0" y="69.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">2. Mark</text>
+<text x="565.0" y="88.0" font-size="13" fill="#5c5c5c" text-anchor="middle">add the test</text>
+<text x="565.0" y="105.0" font-size="13" fill="#5c5c5c" text-anchor="middle">watermark</text>
+<rect x="710" y="40" width="170" height="84" rx="8" fill="#ffffff" stroke="#c9c9c9"></rect>
+<text x="795.0" y="78.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">Marked copy</text>
+<text x="795.0" y="97.0" font-size="13" fill="#5c5c5c" text-anchor="middle">the starting point</text>
+<path d="M190 82H248" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M420 82H478" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M650 82H708" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M795 124V168H105V208" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="450" y="160" font-size="13" fill="#5c5c5c" text-anchor="middle">used for every step below</text>
+<rect x="20" y="210" width="170" height="84" rx="8" fill="#f3f4f6" stroke="#c9c9c9"></rect>
+<text x="105.0" y="239.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">3. Change</text>
+<text x="105.0" y="258.0" font-size="13" fill="#5c5c5c" text-anchor="middle">noise, blur, JPEG,</text>
+<text x="105.0" y="275.0" font-size="13" fill="#5c5c5c" text-anchor="middle">resize, crop …</text>
+<rect x="250" y="210" width="170" height="84" rx="8" fill="#f3f4f6" stroke="#c9c9c9"></rect>
+<text x="335.0" y="239.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">4. Measure</text>
+<text x="335.0" y="258.0" font-size="13" fill="#5c5c5c" text-anchor="middle">how much quality</text>
+<text x="335.0" y="275.0" font-size="13" fill="#5c5c5c" text-anchor="middle">was lost?</text>
+<rect x="480" y="210" width="170" height="84" rx="8" fill="#f3f4f6" stroke="#c9c9c9"></rect>
+<text x="565.0" y="239.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">5. Detect</text>
+<text x="565.0" y="258.0" font-size="13" fill="#5c5c5c" text-anchor="middle">is the watermark</text>
+<text x="565.0" y="275.0" font-size="13" fill="#5c5c5c" text-anchor="middle">still there?</text>
+<rect x="710" y="210" width="170" height="84" rx="8" fill="#f3f4f6" stroke="#c9c9c9"></rect>
+<text x="795.0" y="239.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">6. Record</text>
+<text x="795.0" y="258.0" font-size="13" fill="#5c5c5c" text-anchor="middle">one line in the</text>
+<text x="795.0" y="275.0" font-size="13" fill="#5c5c5c" text-anchor="middle">results file</text>
+<path d="M190 252H248" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M420 252H478" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M650 252H708" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M740 294V350H105V296" fill="none" stroke="#5c5c5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="420" y="342" font-size="13" fill="#191919" text-anchor="middle">within the quality limits: try the next stronger step</text>
+<path d="M840 294V350" fill="none" stroke="#f47230" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="880" y="374" font-size="13" fill="#191919" text-anchor="end">limit broken: stop this ladder</text>
+</svg>

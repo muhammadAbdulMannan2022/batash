@@ -1,0 +1,29 @@
+# Built-in settings for `batash sweep`. Copy and edit this file, then pass it
+# with --config.
+
+# Every random change derives its own seed from this one.
+seed = 1
+
+# The test watermark, and the score above which it counts as detected.
+key = 42
+strength = 2.0
+threshold = 5.0
+
+# Quality limits. A change that falls below either one ends its ladder.
+min_psnr = 30.0
+min_ssim = 0.92
+
+# Every result is also re-encoded as a JPEG of this quality and scored again,
+# to imitate uploading it to a website.
+upload_jpeg_quality = 80
+
+# One list per kind of change, ordered from weakest to strongest.
+ladders = [
+  ["rgb-jitter:1", "rgb-jitter:2", "rgb-jitter:4", "rgb-jitter:8", "rgb-jitter:12", "rgb-jitter:16"],
+  ["alpha-noise:0.01", "alpha-noise:0.02", "alpha-noise:0.05", "alpha-noise:0.1"],
+  ["blur:0.3", "blur:0.5", "blur:0.7", "blur:1", "blur:1.5", "blur:2"],
+  ["jpeg:95", "jpeg:90", "jpeg:80", "jpeg:75", "jpeg:60", "jpeg:50", "jpeg:40", "jpeg:30"],
+  ["webp:95", "webp:90", "webp:80", "webp:75", "webp:60", "webp:50", "webp:40", "webp:30"],
+  ["resize:0.99", "resize:0.95", "resize:0.9", "resize:0.75", "resize:0.5"],
+  ["crop:0.01", "crop:0.02", "crop:0.05", "crop:0.1", "crop:0.2"],
+]

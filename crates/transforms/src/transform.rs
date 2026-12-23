@@ -13,11 +13,12 @@ use rand_chacha::{
     ChaCha8Rng,
     rand_core::{Rng, SeedableRng},
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 /// A change and its strength, written like `jpeg:75` or `blur:1.5`.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(try_from = "String")]
 pub enum Transform {
     /// Adds an independent whole number in `-N..=N` to every colour channel.
     RgbJitter(u8),
@@ -79,7 +80,8 @@ pub enum TransformError {
 }
 
 impl Transform {
-    fn name(self) -> &'static str {
+    /// The part before the colon, such as `jpeg`.
+    pub fn name(self) -> &'static str {
         match self {
             Self::RgbJitter(_) => "rgb-jitter",
             Self::AlphaNoise(_) => "alpha-noise",
@@ -88,6 +90,17 @@ impl Transform {
             Self::Webp(_) => "webp",
             Self::Resize(_) => "resize",
             Self::Crop(_) => "crop",
+        }
+    }
+
+    /// A number that grows as the change gets stronger. It is comparable only
+    /// between transforms of the same kind.
+    pub fn severity(self) -> f64 {
+        match self {
+            Self::RgbJitter(n) => f64::from(n),
+            Self::Jpeg(q) | Self::Webp(q) => -f64::from(q),
+            Self::Resize(s) => s.ln().abs(),
+            Self::AlphaNoise(v) | Self::Blur(v) | Self::Crop(v) => v,
         }
     }
 
@@ -209,6 +222,14 @@ impl fmt::Display for Transform {
                 write!(f, "{v}")
             }
         }
+    }
+}
+
+impl TryFrom<String> for Transform {
+    type Error = TransformError;
+
+    fn try_from(text: String) -> Result<Self, Self::Error> {
+        text.parse()
     }
 }
 

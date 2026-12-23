@@ -10,6 +10,7 @@ mod compare;
 mod files;
 mod inspect;
 mod strip;
+mod sweep;
 mod transform;
 mod watermark;
 
@@ -58,6 +59,24 @@ enum Command {
         seed: Option<u64>,
         #[arg(long, default_value = "artifacts")]
         out_dir: PathBuf,
+    },
+    /// Test how well the watermark survives increasingly strong changes
+    ///
+    /// Each kind of change is applied in steps, weakest first, and stops at the
+    /// first step that breaks the quality limits. Results go to a JSONL file.
+    Sweep {
+        /// Unmarked images, or directories of them
+        #[arg(required = true)]
+        images: Vec<PathBuf>,
+        /// TOML settings; the built-in ones are used without this
+        #[arg(long)]
+        config: Option<PathBuf>,
+        /// Results file, which must not exist yet
+        #[arg(long, default_value = "artifacts/runs.jsonl")]
+        out: PathBuf,
+        /// Threads to use; fewer need less memory [default: all cores]
+        #[arg(long, default_value_t = 0, hide_default_value = true)]
+        jobs: usize,
     },
     /// Write an 8-bit PNG copy carrying the open test watermark
     Embed {
@@ -122,6 +141,12 @@ fn main() -> Result<()> {
             seed,
             out_dir,
         } => transform::run(&image, apply, seed, &out_dir),
+        Command::Sweep {
+            images,
+            config,
+            out,
+            jobs,
+        } => sweep::run(&images, config.as_deref(), &out, jobs),
         Command::Embed {
             image,
             key,

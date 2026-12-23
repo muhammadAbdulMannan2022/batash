@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" width="900" height="230" role="img" aria-label="Detector scores of the same photos with and without the watermark" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>Detector scores of the same photos with and without the watermark</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c5c5c"/></marker></defs>
+<rect width="900" height="230" rx="8" fill="#ffffff"/>
+<text x="20" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Scores with and without the watermark, 24 photos</text>
+<path d="M192.4 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="192.4" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">0</text>
+<path d="M277.1 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="277.1" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">20</text>
+<path d="M361.8 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="361.8" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">40</text>
+<path d="M446.5 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="446.5" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">60</text>
+<path d="M531.2 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="531.2" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">80</text>
+<path d="M615.9 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="615.9" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">100</text>
+<path d="M700.6 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.6" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">120</text>
+<path d="M785.3 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="785.3" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">140</text>
+<path d="M870.0 60V180" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+<text x="870.0" y="200" font-size="13" fill="#5c5c5c" text-anchor="middle">160</text>
+<text x="510" y="221" font-size="13" fill="#5c5c5c" text-anchor="middle">detector score</text>
+<path d="M213.5 54V180" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="221.5" y="66" font-size="13" fill="#191919" text-anchor="start">threshold 5</text>
+<text x="20" y="100" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Unmarked</text>
+<circle cx="205.3" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim01.png: 3.0</title></circle>
+<circle cx="199.8" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim02.png: 1.7</title></circle>
+<circle cx="193.0" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim03.png: 0.2</title></circle>
+<circle cx="187.2" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim04.png: -1.2</title></circle>
+<circle cx="183.8" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim05.png: -2.0</title></circle>
+<circle cx="188.9" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim06.png: -0.8</title></circle>
+<circle cx="197.5" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim07.png: 1.2</title></circle>
+<circle cx="194.6" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim08.png: 0.5</title></circle>
+<circle cx="199.8" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim09.png: 1.7</title></circle>
+<circle cx="195.0" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim10.png: 0.6</title></circle>
+<circle cx="195.6" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim11.png: 0.8</title></circle>
+<circle cx="190.5" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim12.png: -0.4</title></circle>
+<circle cx="193.6" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim13.png: 0.3</title></circle>
+<circle cx="197.2" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim14.png: 1.1</title></circle>
+<circle cx="195.1" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim15.png: 0.6</title></circle>
+<circle cx="186.8" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim16.png: -1.3</title></circle>
+<circle cx="192.0" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim17.png: -0.1</title></circle>
+<circle cx="194.1" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim18.png: 0.4</title></circle>
+<circle cx="186.5" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim19.png: -1.4</title></circle>
+<circle cx="195.0" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim20.png: 0.6</title></circle>
+<circle cx="190.4" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim21.png: -0.5</title></circle>
+<circle cx="185.4" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim22.png: -1.6</title></circle>
+<circle cx="191.0" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim23.png: -0.3</title></circle>
+<circle cx="185.9" cy="95.0" r="5" fill="#b4b4b4" fill-opacity="0.75" stroke="#ffffff"><title>kodim24.png: -1.5</title></circle>
+<text x="20" y="155" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Marked</text>
+<circle cx="373.6" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim01.png: 42.8</title></circle>
+<circle cx="604.8" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim02.png: 97.4</title></circle>
+<circle cx="768.4" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim03.png: 136.0</title></circle>
+<circle cx="595.3" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim04.png: 95.1</title></circle>
+<circle cx="343.4" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim05.png: 35.7</title></circle>
+<circle cx="473.8" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim06.png: 66.5</title></circle>
+<circle cx="664.3" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim07.png: 111.4</title></circle>
+<circle cx="342.8" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim08.png: 35.5</title></circle>
+<circle cx="709.1" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim09.png: 122.0</title></circle>
+<circle cx="625.0" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim10.png: 102.2</title></circle>
+<circle cx="509.7" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim11.png: 74.9</title></circle>
+<circle cx="638.2" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim12.png: 105.3</title></circle>
+<circle cx="316.3" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim13.png: 29.3</title></circle>
+<circle cx="401.5" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim14.png: 49.4</title></circle>
+<circle cx="688.6" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim15.png: 117.2</title></circle>
+<circle cx="581.6" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim16.png: 91.9</title></circle>
+<circle cx="609.0" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim17.png: 98.4</title></circle>
+<circle cx="437.2" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim18.png: 57.8</title></circle>
+<circle cx="556.4" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim19.png: 85.9</title></circle>
+<circle cx="750.6" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim20.png: 131.8</title></circle>
+<circle cx="595.5" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim21.png: 95.2</title></circle>
+<circle cx="496.9" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim22.png: 71.9</title></circle>
+<circle cx="834.8" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim23.png: 151.7</title></circle>
+<circle cx="451.0" cy="150.0" r="5" fill="#257de0" fill-opacity="0.75" stroke="#ffffff"><title>kodim24.png: 61.1</title></circle>
+</svg>

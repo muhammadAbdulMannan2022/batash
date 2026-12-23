@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220" role="img" aria-label="The JPEG ladder for kodim01.png stops at the first step that breaks a limit" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>The JPEG ladder for kodim01.png stops at the first step that breaks a limit</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c5c5c"/></marker></defs>
+<rect width="900" height="220" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="15" fill="#191919" text-anchor="start" font-weight="600">JPEG ladder for kodim01.png, a real example</text>
+<rect x="20" y="56" width="97" height="112" rx="8" fill="#e4effc" stroke="#257de0"></rect>
+<text x="68.5" y="90.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:95</text>
+<text x="68.5" y="109.0" font-size="13" fill="#5c5c5c" text-anchor="middle">SSIM 0.991</text>
+<text x="68.5" y="126.0" font-size="13" fill="#5c5c5c" text-anchor="middle">40.0 dB</text>
+<text x="68.5" y="143.0" font-size="13" fill="#5c5c5c" text-anchor="middle">score 43</text>
+<rect x="129" y="56" width="97" height="112" rx="8" fill="#e4effc" stroke="#257de0"></rect>
+<text x="177.5" y="90.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:90</text>
+<text x="177.5" y="109.0" font-size="13" fill="#5c5c5c" text-anchor="middle">SSIM 0.978</text>
+<text x="177.5" y="126.0" font-size="13" fill="#5c5c5c" text-anchor="middle">36.7 dB</text>
+<text x="177.5" y="143.0" font-size="13" fill="#5c5c5c" text-anchor="middle">score 41</text>
+<rect x="238" y="56" width="97" height="112" rx="8" fill="#e4effc" stroke="#257de0"></rect>
+<text x="286.5" y="90.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:80</text>
+<text x="286.5" y="109.0" font-size="13" fill="#5c5c5c" text-anchor="middle">SSIM 0.951</text>
+<text x="286.5" y="126.0" font-size="13" fill="#5c5c5c" text-anchor="middle">33.3 dB</text>
+<text x="286.5" y="143.0" font-size="13" fill="#5c5c5c" text-anchor="middle">score 36</text>
+<rect x="347" y="56" width="97" height="112" rx="8" fill="#e4effc" stroke="#257de0"></rect>
+<text x="395.5" y="90.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:75</text>
+<text x="395.5" y="109.0" font-size="13" fill="#5c5c5c" text-anchor="middle">SSIM 0.939</text>
+<text x="395.5" y="126.0" font-size="13" fill="#5c5c5c" text-anchor="middle">32.3 dB</text>
+<text x="395.5" y="143.0" font-size="13" fill="#5c5c5c" text-anchor="middle">score 34</text>
+<rect x="456" y="56" width="97" height="112" rx="8" fill="#fdeade" stroke="#f47230"></rect>
+<text x="504.5" y="90.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:60</text>
+<text x="504.5" y="109.0" font-size="13" fill="#5c5c5c" text-anchor="middle">SSIM 0.910</text>
+<text x="504.5" y="126.0" font-size="13" fill="#5c5c5c" text-anchor="middle">30.6 dB</text>
+<text x="504.5" y="143.0" font-size="13" fill="#5c5c5c" text-anchor="middle">score 29</text>
+<text x="504" y="192" font-size="13" fill="#191919" text-anchor="middle">limit broken: stop</text>
+<rect x="565" y="56" width="97" height="112" rx="8" fill="#ffffff" stroke="#c9c9c9" stroke-dasharray="4 4"></rect>
+<text x="613.5" y="108.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:50</text>
+<text x="613.5" y="127.0" font-size="13" fill="#5c5c5c" text-anchor="middle">not tried</text>
+<rect x="674" y="56" width="97" height="112" rx="8" fill="#ffffff" stroke="#c9c9c9" stroke-dasharray="4 4"></rect>
+<text x="722.5" y="108.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:40</text>
+<text x="722.5" y="127.0" font-size="13" fill="#5c5c5c" text-anchor="middle">not tried</text>
+<rect x="783" y="56" width="97" height="112" rx="8" fill="#ffffff" stroke="#c9c9c9" stroke-dasharray="4 4"></rect>
+<text x="831.5" y="108.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600">jpeg:30</text>
+<text x="831.5" y="127.0" font-size="13" fill="#5c5c5c" text-anchor="middle">not tried</text>
+<text x="20" y="192" font-size="13" fill="#5c5c5c" text-anchor="start">Limits: SSIM at least 0.92 and PSNR at least 30 dB</text>
+</svg>

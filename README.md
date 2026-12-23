@@ -4,6 +4,8 @@
 
 Batash is a deterministic Rust laboratory for inspecting invisible image signals, stripping container metadata, and benchmarking the trade-off among image quality, robustness, and file size.
 
+**[How Batash works](docs/how-it-works.md)** explains the whole system with diagrams and results.
+
 ## Purpose
 
 Batash provides a reproducible local CLI harness for:
@@ -42,6 +44,9 @@ cargo build --release
 
 # Measure how well the detector separates marked and clean images
 ./target/release/batash calibrate samples/
+
+# Test how well the watermark survives; results go to artifacts/runs.jsonl
+./target/release/batash sweep samples/
 ```
 
 JPEG, PNG and WebP are supported. `strip` removes EXIF, XMP, C2PA/JUMBF, IPTC, text, unrecognized blocks and appended data. It copies the remaining bytes unchanged, so pixels are not re-encoded, and it keeps the color profile. C2PA manifests are detected, but their signatures are not validated.
@@ -52,7 +57,7 @@ Stripping metadata does not affect watermarks carried in the pixels.
 
 - `crates/metrics` - Hashes, spectral statistics, PSNR, SSIM and MS-SSIM.
 - `crates/transforms` - Metadata scanning and stripping, plus noise, blur, resize, crop, JPEG and WebP transforms.
-- `crates/lab-cli` - The `batash` command. Planned: `sweep` and `pareto`.
+- `crates/lab-cli` - The `batash` command. Planned: `pareto`.
 - `crates/watermark` - An open spread-spectrum DCT watermark and its detector.
 
 The watermark is a measuring baseline, not a security feature: anyone with the key can detect or remove it, and it does not survive cropping or resizing. Results for it say nothing about closed systems such as SynthID.
@@ -67,7 +72,7 @@ The watermark is a measuring baseline, not a security feature: anyone with the k
 
 ## Status
 
-Early development. `inspect`, `strip`, `compare`, `transform` and the watermark commands work; `sweep` and `pareto` are not implemented yet.
+Early development. All commands above work. `pareto`, which will summarize sweep results, is not implemented yet.
 
 ## Contributing
 

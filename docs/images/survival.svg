@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 670" width="900" height="670" role="img" aria-label="Watermark detection after each change, on 24 Kodak photos" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>Watermark detection after each change, on 24 Kodak photos</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c5c5c"/></marker></defs>
+<rect width="900" height="670" rx="8" fill="#ffffff"/>
+<text x="20" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Is the watermark still found? Results for 24 photos</text>
+<rect x="20" y="52" width="13" height="13" rx="3" fill="#257de0" stroke="none"></rect>
+<text x="40" y="63" font-size="13" fill="#191919" text-anchor="start">found</text>
+<rect x="101" y="52" width="13" height="13" rx="3" fill="#f47230" stroke="none"></rect>
+<text x="121" y="63" font-size="13" fill="#191919" text-anchor="start">not found</text>
+<rect x="210" y="52" width="13" height="13" rx="3" fill="#b4b4b4" stroke="none"></rect>
+<text x="230" y="63" font-size="13" fill="#191919" text-anchor="start">quality limit broken</text>
+<text x="396" y="63" font-size="13" fill="#5c5c5c" text-anchor="start">blank = not tried, because an earlier step broke the limit</text>
+<text x="20" y="104" font-size="14" fill="#191919" text-anchor="start" font-weight="600">JPEG (quality)</text>
+<text x="64" y="129" font-size="13" fill="#5c5c5c" text-anchor="end">95</text>
+<rect x="74" y="117" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:95: 24 detected</title></rect>
+<text x="238.0" y="129" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="150" font-size="13" fill="#5c5c5c" text-anchor="end">90</text>
+<rect x="74" y="138" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:90: 24 detected</title></rect>
+<text x="238.0" y="150" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="171" font-size="13" fill="#5c5c5c" text-anchor="end">80</text>
+<rect x="74" y="159" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:80: 24 detected</title></rect>
+<text x="238.0" y="171" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="192" font-size="13" fill="#5c5c5c" text-anchor="end">75</text>
+<rect x="74" y="180" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:75: 24 detected</title></rect>
+<text x="238.0" y="192" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="213" font-size="13" fill="#5c5c5c" text-anchor="end">60</text>
+<rect x="74" y="201" width="190.5" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:60: 14 detected</title></rect>
+<text x="169.25" y="213" font-size="12" fill="#ffffff" text-anchor="middle">14</text>
+<rect x="266.5" y="201" width="135.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>jpeg:60: 10 censored</title></rect>
+<text x="334.25" y="213" font-size="12" fill="#191919" text-anchor="middle">10</text>
+<text x="64" y="234" font-size="13" fill="#5c5c5c" text-anchor="end">50</text>
+<rect x="74" y="222" width="53" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:50: 4 detected</title></rect>
+<text x="100.5" y="234" font-size="12" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="129" y="222" width="135.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>jpeg:50: 10 censored</title></rect>
+<text x="196.75" y="234" font-size="12" fill="#191919" text-anchor="middle">10</text>
+<text x="64" y="255" font-size="13" fill="#5c5c5c" text-anchor="end">40</text>
+<rect x="74" y="243" width="39.25" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:40: 3 detected</title></rect>
+<text x="93.625" y="255" font-size="12" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="115.25" y="243" width="11.75" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>jpeg:40: 1 censored</title></rect>
+<text x="64" y="276" font-size="13" fill="#5c5c5c" text-anchor="end">30</text>
+<rect x="74" y="264" width="11.75" height="15" rx="3" fill="#257de0" stroke="none"><title>jpeg:30: 1 detected</title></rect>
+<rect x="87.75" y="264" width="25.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>jpeg:30: 2 censored</title></rect>
+<text x="100.5" y="276" font-size="12" fill="#191919" text-anchor="middle">2</text>
+<text x="20" y="310" font-size="14" fill="#191919" text-anchor="start" font-weight="600">WebP (quality)</text>
+<text x="64" y="335" font-size="13" fill="#5c5c5c" text-anchor="end">95</text>
+<rect x="74" y="323" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:95: 24 detected</title></rect>
+<text x="238.0" y="335" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="356" font-size="13" fill="#5c5c5c" text-anchor="end">90</text>
+<rect x="74" y="344" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:90: 24 detected</title></rect>
+<text x="238.0" y="356" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="377" font-size="13" fill="#5c5c5c" text-anchor="end">80</text>
+<rect x="74" y="365" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:80: 24 detected</title></rect>
+<text x="238.0" y="377" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="64" y="398" font-size="13" fill="#5c5c5c" text-anchor="end">75</text>
+<rect x="74" y="386" width="314.25" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:75: 23 detected</title></rect>
+<text x="231.125" y="398" font-size="12" fill="#ffffff" text-anchor="middle">23</text>
+<rect x="390.25" y="386" width="11.75" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>webp:75: 1 censored</title></rect>
+<text x="64" y="419" font-size="13" fill="#5c5c5c" text-anchor="end">60</text>
+<rect x="74" y="407" width="245.5" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:60: 18 detected</title></rect>
+<text x="196.75" y="419" font-size="12" fill="#ffffff" text-anchor="middle">18</text>
+<rect x="321.5" y="407" width="66.75" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>webp:60: 5 censored</title></rect>
+<text x="354.875" y="419" font-size="12" fill="#191919" text-anchor="middle">5</text>
+<text x="64" y="440" font-size="13" fill="#5c5c5c" text-anchor="end">50</text>
+<rect x="74" y="428" width="149.25" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:50: 11 detected</title></rect>
+<text x="148.625" y="440" font-size="12" fill="#ffffff" text-anchor="middle">11</text>
+<rect x="225.25" y="428" width="94.25" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>webp:50: 7 censored</title></rect>
+<text x="272.375" y="440" font-size="12" fill="#191919" text-anchor="middle">7</text>
+<text x="64" y="461" font-size="13" fill="#5c5c5c" text-anchor="end">40</text>
+<rect x="74" y="449" width="66.75" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:40: 5 detected</title></rect>
+<text x="107.375" y="461" font-size="12" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="142.75" y="449" width="80.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>webp:40: 6 censored</title></rect>
+<text x="183.0" y="461" font-size="12" fill="#191919" text-anchor="middle">6</text>
+<text x="64" y="482" font-size="13" fill="#5c5c5c" text-anchor="end">30</text>
+<rect x="74" y="470" width="11.75" height="15" rx="3" fill="#257de0" stroke="none"><title>webp:30: 1 detected</title></rect>
+<rect x="87.75" y="470" width="53" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>webp:30: 4 censored</title></rect>
+<text x="114.25" y="482" font-size="12" fill="#191919" text-anchor="middle">4</text>
+<text x="20" y="516" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Resize (scale)</text>
+<text x="64" y="541" font-size="13" fill="#5c5c5c" text-anchor="end">0.99</text>
+<rect x="74" y="529" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>resize:0.99: 24 not detected</title></rect>
+<text x="238.0" y="541" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="64" y="562" font-size="13" fill="#5c5c5c" text-anchor="end">0.95</text>
+<rect x="74" y="550" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>resize:0.95: 24 not detected</title></rect>
+<text x="238.0" y="562" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="64" y="583" font-size="13" fill="#5c5c5c" text-anchor="end">0.9</text>
+<rect x="74" y="571" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>resize:0.9: 24 not detected</title></rect>
+<text x="238.0" y="583" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="64" y="604" font-size="13" fill="#5c5c5c" text-anchor="end">0.75</text>
+<rect x="74" y="592" width="300.5" height="15" rx="3" fill="#f47230" stroke="none"><title>resize:0.75: 22 not detected</title></rect>
+<text x="224.25" y="604" font-size="12" fill="#191919" text-anchor="middle">22</text>
+<rect x="376.5" y="592" width="25.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>resize:0.75: 2 censored</title></rect>
+<text x="389.25" y="604" font-size="12" fill="#191919" text-anchor="middle">2</text>
+<text x="64" y="625" font-size="13" fill="#5c5c5c" text-anchor="end">0.5</text>
+<rect x="74" y="613" width="53" height="15" rx="3" fill="#f47230" stroke="none"><title>resize:0.5: 4 not detected</title></rect>
+<text x="100.5" y="625" font-size="12" fill="#191919" text-anchor="middle">4</text>
+<rect x="129" y="613" width="245.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>resize:0.5: 18 censored</title></rect>
+<text x="251.75" y="625" font-size="12" fill="#191919" text-anchor="middle">18</text>
+<text x="470" y="104" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Colour noise (± steps)</text>
+<text x="514" y="129" font-size="13" fill="#5c5c5c" text-anchor="end">1</text>
+<rect x="524" y="117" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>rgb-jitter:1: 24 detected</title></rect>
+<text x="688.0" y="129" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="150" font-size="13" fill="#5c5c5c" text-anchor="end">2</text>
+<rect x="524" y="138" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>rgb-jitter:2: 24 detected</title></rect>
+<text x="688.0" y="150" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="171" font-size="13" fill="#5c5c5c" text-anchor="end">4</text>
+<rect x="524" y="159" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>rgb-jitter:4: 24 detected</title></rect>
+<text x="688.0" y="171" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="192" font-size="13" fill="#5c5c5c" text-anchor="end">8</text>
+<rect x="524" y="180" width="231.75" height="15" rx="3" fill="#257de0" stroke="none"><title>rgb-jitter:8: 17 detected</title></rect>
+<text x="639.875" y="192" font-size="12" fill="#ffffff" text-anchor="middle">17</text>
+<rect x="757.75" y="180" width="94.25" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>rgb-jitter:8: 7 censored</title></rect>
+<text x="804.875" y="192" font-size="12" fill="#191919" text-anchor="middle">7</text>
+<text x="514" y="213" font-size="13" fill="#5c5c5c" text-anchor="end">12</text>
+<rect x="524" y="201" width="53" height="15" rx="3" fill="#257de0" stroke="none"><title>rgb-jitter:12: 4 detected</title></rect>
+<text x="550.5" y="213" font-size="12" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="579" y="201" width="176.75" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>rgb-jitter:12: 13 censored</title></rect>
+<text x="667.375" y="213" font-size="12" fill="#191919" text-anchor="middle">13</text>
+<text x="514" y="234" font-size="13" fill="#5c5c5c" text-anchor="end">16</text>
+<rect x="524" y="222" width="53" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>rgb-jitter:16: 4 censored</title></rect>
+<text x="550.5" y="234" font-size="12" fill="#191919" text-anchor="middle">4</text>
+<text x="470" y="268" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Transparent noise (opacity)</text>
+<text x="514" y="293" font-size="13" fill="#5c5c5c" text-anchor="end">0.01</text>
+<rect x="524" y="281" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>alpha-noise:0.01: 24 detected</title></rect>
+<text x="688.0" y="293" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="314" font-size="13" fill="#5c5c5c" text-anchor="end">0.02</text>
+<rect x="524" y="302" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>alpha-noise:0.02: 24 detected</title></rect>
+<text x="688.0" y="314" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="335" font-size="13" fill="#5c5c5c" text-anchor="end">0.05</text>
+<rect x="524" y="323" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>alpha-noise:0.05: 24 detected</title></rect>
+<text x="688.0" y="335" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="356" font-size="13" fill="#5c5c5c" text-anchor="end">0.1</text>
+<rect x="524" y="344" width="328" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>alpha-noise:0.1: 24 censored</title></rect>
+<text x="688.0" y="356" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="470" y="390" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Blur (sigma, pixels)</text>
+<text x="514" y="415" font-size="13" fill="#5c5c5c" text-anchor="end">0.3</text>
+<rect x="524" y="403" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>blur:0.3: 24 detected</title></rect>
+<text x="688.0" y="415" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="436" font-size="13" fill="#5c5c5c" text-anchor="end">0.5</text>
+<rect x="524" y="424" width="328" height="15" rx="3" fill="#257de0" stroke="none"><title>blur:0.5: 24 detected</title></rect>
+<text x="688.0" y="436" font-size="12" fill="#ffffff" text-anchor="middle">24</text>
+<text x="514" y="457" font-size="13" fill="#5c5c5c" text-anchor="end">0.7</text>
+<rect x="524" y="445" width="245.5" height="15" rx="3" fill="#257de0" stroke="none"><title>blur:0.7: 18 detected</title></rect>
+<text x="646.75" y="457" font-size="12" fill="#ffffff" text-anchor="middle">18</text>
+<rect x="771.5" y="445" width="80.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>blur:0.7: 6 censored</title></rect>
+<text x="811.75" y="457" font-size="12" fill="#191919" text-anchor="middle">6</text>
+<text x="514" y="478" font-size="13" fill="#5c5c5c" text-anchor="end">1</text>
+<rect x="524" y="466" width="25.5" height="15" rx="3" fill="#257de0" stroke="none"><title>blur:1: 2 detected</title></rect>
+<text x="536.75" y="478" font-size="12" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="551.5" y="466" width="218" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>blur:1: 16 censored</title></rect>
+<text x="660.5" y="478" font-size="12" fill="#191919" text-anchor="middle">16</text>
+<text x="514" y="499" font-size="13" fill="#5c5c5c" text-anchor="end">1.5</text>
+<rect x="524" y="487" width="25.5" height="15" rx="3" fill="#b4b4b4" stroke="none"><title>blur:1.5: 2 censored</title></rect>
+<text x="536.75" y="499" font-size="12" fill="#191919" text-anchor="middle">2</text>
+<text x="470" y="533" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Crop (share removed)</text>
+<text x="514" y="558" font-size="13" fill="#5c5c5c" text-anchor="end">0.01</text>
+<rect x="524" y="546" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>crop:0.01: 24 not detected</title></rect>
+<text x="688.0" y="558" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="514" y="579" font-size="13" fill="#5c5c5c" text-anchor="end">0.02</text>
+<rect x="524" y="567" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>crop:0.02: 24 not detected</title></rect>
+<text x="688.0" y="579" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="514" y="600" font-size="13" fill="#5c5c5c" text-anchor="end">0.05</text>
+<rect x="524" y="588" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>crop:0.05: 24 not detected</title></rect>
+<text x="688.0" y="600" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="514" y="621" font-size="13" fill="#5c5c5c" text-anchor="end">0.1</text>
+<rect x="524" y="609" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>crop:0.1: 24 not detected</title></rect>
+<text x="688.0" y="621" font-size="12" fill="#191919" text-anchor="middle">24</text>
+<text x="514" y="642" font-size="13" fill="#5c5c5c" text-anchor="end">0.2</text>
+<rect x="524" y="630" width="328" height="15" rx="3" fill="#f47230" stroke="none"><title>crop:0.2: 24 not detected</title></rect>
+<text x="688.0" y="642" font-size="12" fill="#191919" text-anchor="middle">24</text>
+</svg>

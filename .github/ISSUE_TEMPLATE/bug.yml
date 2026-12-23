@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! For security problems, including metadata that survives `-rm`, please use a [private report](https://github.com/muhammadAbdulMannan2022/batash/security/advisories/new) instead.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command and its output
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: The output of `batash --version`, and your operating system
+      placeholder: batash 0.1.0, Debian 13
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: About the picture
+      description: Its format and size. Attach it only if it contains nothing private.

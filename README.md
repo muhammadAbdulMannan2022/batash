@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/Untitled.webp" alt="Batash: Image Forensics & Signal Lab" width="480">
+  <img src="assets/banner.svg" alt="Batash: Image Forensics & Signal Lab" width="860">
 </p>
 
 <h3 align="center">See what your pictures are hiding.</h3>
@@ -96,7 +96,7 @@ Run `batash COMMAND --help` for the options.
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please read [SECURITY.md](SECURITY.md) before reporting a security problem.
+Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), please read [SECURITY.md](SECURITY.md) before reporting a security problem, and be kind: we have a [Code of Conduct](CODE_OF_CONDUCT.md).
 
 A great first challenge: **make the watermark survive cropping.**
 

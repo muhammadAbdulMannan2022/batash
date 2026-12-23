@@ -1,4 +1,5 @@
-# How Batash works
+<p align="center"><img src="../assets/icon.svg" alt="" width="120"></p>
+<h1 align="center">How Batash works</h1>
 
 Batash answers one question with measurements: **how much can you change a picture before a hidden watermark in it disappears, and how much quality does that cost?**
 

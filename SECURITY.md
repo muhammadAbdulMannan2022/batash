@@ -1,21 +1,42 @@
-# Security Policy
+<p align="center"><img src="assets/icon.svg" alt="" width="120"></p>
+<h1 align="center">Security Policy</h1>
+<p align="center">Found a weakness? Thank you. Please tell us privately first.</p>
 
-## Reporting a vulnerability
+## Report a problem
 
-Do not publish a security vulnerability in a public issue before it has been assessed.
+**[Open a private report](https://github.com/muhammadAbdulMannan2022/batash/security/advisories/new)** through GitHub. Please do not use a public issue until the problem has been assessed.
 
-Please report vulnerabilities privately through GitHub Security Advisories for this repository. Include:
+Include:
 
-- A description of the issue and affected component.
-- Reproduction steps or a minimal example.
-- Potential impact.
-- Any suggested remediation.
+- What the problem is and which command or file it affects.
+- The steps to reproduce it, with the smallest example you can make.
+- What someone could do with it.
+- A suggested fix, if you have one.
 
-## Scope
+If a picture is needed to show the problem, attach it only to the private report.
 
-Security concerns include unsafe file handling, path traversal, output overwrite, unexpected code execution, dependency vulnerabilities, and disclosure of sensitive metadata or secrets.
+## What counts
+
+| Security problem | Ordinary bug |
+|---|---|
+| Metadata survives `-rm` while Batash says it is gone | A wrong number in a report |
+| An original or existing file gets changed or overwritten | A confusing message |
+| A file is written outside the chosen folder | An unsupported format |
+| A crafted picture runs code or takes over the terminal | A clear error on a damaged picture |
+| A dependency has a known vulnerability that affects Batash | A slow command |
+
+Ordinary bugs belong in [issues](https://github.com/muhammadAbdulMannan2022/batash/issues). If you are not sure, report it privately.
+
+## Supported version
+
+Batash is in early development. Only the latest code on `main` gets security fixes.
+
+## What Batash does not promise
+
+- `-rm` removes metadata. It does **not** remove watermarks in the pixels or anything visible in the picture.
+- AI labels and origin records are shown as the file states them. Their signatures are **not** checked.
+- The test watermark is for experiments. It does **not** protect or prove ownership.
 
 ## Responsible use
 
-The project is intended for local image-forensics research and controlled robustness experiments. Only process images and data that you are authorized to inspect.
-
+Batash is made for privacy, image forensics and controlled experiments. Only process pictures that you are allowed to inspect.

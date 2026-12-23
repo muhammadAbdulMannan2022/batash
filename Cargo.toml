@@ -22,7 +22,8 @@ rand_chacha = "0.10.1"
 rayon = "1.12"
 rustfft = "6.4.1"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+# float_roundtrip: numbers must survive being read back from a results file.
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
 sha2 = "0.11"
 tempfile = "3.27"
 thiserror = "2.0"

@@ -78,6 +78,19 @@ These results come from the 24 public [Kodak test photos](https://r0k.us/graphic
 
 Resize and crop succeed because they move the 8×8 grid, so the detector looks in the wrong places. That is a weakness of this simple watermark, not proof that cropping defeats watermarks in general.
 
+### Which change does the most for the least?
+
+`batash pareto` weighs quality against the watermark score:
+
+![Quality against watermark score for each change](images/tradeoff.svg)
+
+WebP weakens the mark most efficiently. At nearly the same quality (SSIM about 0.95), WebP 80 leaves 41% of the original score and JPEG 80 leaves 69%. Even so, neither hides the mark. For every one of the 24 photos, the lowest score within the limits came from WebP.
+
+Two rules keep this comparison fair:
+
+- **Only changes that passed the limits on every photo are ranked.** A strong change that passes on a few easy photos would otherwise look better than it is.
+- **Resize and crop are listed separately,** because their quality is measured differently.
+
 ### What these results do not show
 
 - They say nothing about SynthID or any other closed watermark. Batash cannot detect those.
@@ -120,7 +133,7 @@ This holds for the same program on the same computer. A different processor may 
 
 | Folder | Start reading at |
 |---|---|
-| [crates/lab-cli](../crates/lab-cli) | [sweep.rs](../crates/lab-cli/src/sweep.rs) for the full process |
+| [crates/lab-cli](../crates/lab-cli) | [sweep.rs](../crates/lab-cli/src/sweep.rs) for the full process, [pareto.rs](../crates/lab-cli/src/pareto.rs) for the summary |
 | [crates/transforms](../crates/transforms) | [container.rs](../crates/transforms/src/container.rs) for metadata, [transform.rs](../crates/transforms/src/transform.rs) for the changes |
 | [crates/watermark](../crates/watermark) | [lib.rs](../crates/watermark/src/lib.rs) for the whole watermark |
 | [crates/metrics](../crates/metrics) | [quality.rs](../crates/metrics/src/quality.rs) for PSNR and SSIM |
@@ -141,8 +154,9 @@ cargo build --release
 
 # Run the full experiment; results go to artifacts/runs.jsonl
 ./target/release/batash sweep samples/
+
+# Summarise the results, and save them for a spreadsheet
+./target/release/batash pareto artifacts/runs.jsonl --csv artifacts/runs.csv
 ```
 
 To change the limits or the steps, copy [default-sweep.toml](../crates/lab-cli/default-sweep.toml), edit it and pass it with `--config`.
-
-Still to come: `pareto`, which will read the results file and list the best trade-offs between quality and detection.

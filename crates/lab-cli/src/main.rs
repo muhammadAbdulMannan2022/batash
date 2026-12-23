@@ -9,6 +9,7 @@ mod calibrate;
 mod compare;
 mod files;
 mod inspect;
+mod pareto;
 mod strip;
 mod sweep;
 mod transform;
@@ -77,6 +78,18 @@ enum Command {
         /// Threads to use; fewer need less memory [default: all cores]
         #[arg(long, default_value_t = 0, hide_default_value = true)]
         jobs: usize,
+    },
+    /// Summarise a sweep: which changes weaken the watermark most for the
+    /// least quality lost
+    Pareto {
+        /// Results file written by `sweep`
+        runs: PathBuf,
+        /// Also save every result as CSV; the file must not exist yet
+        #[arg(long)]
+        csv: Option<PathBuf>,
+        /// Print a JSON object
+        #[arg(long)]
+        json: bool,
     },
     /// Write an 8-bit PNG copy carrying the open test watermark
     Embed {
@@ -147,6 +160,7 @@ fn main() -> Result<()> {
             out,
             jobs,
         } => sweep::run(&images, config.as_deref(), &out, jobs),
+        Command::Pareto { runs, csv, json } => pareto::run(&runs, csv.as_deref(), json),
         Command::Embed {
             image,
             key,

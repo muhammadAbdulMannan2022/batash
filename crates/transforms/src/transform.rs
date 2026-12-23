@@ -38,7 +38,7 @@ pub enum Transform {
 }
 
 /// How a changed image was lined up with its original for comparison.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum QualityReference {
     /// Pixel by pixel.

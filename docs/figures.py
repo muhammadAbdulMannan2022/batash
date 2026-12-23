@@ -2,7 +2,8 @@
 
     batash sweep KODAK_DIR --out runs.jsonl
     batash calibrate KODAK_DIR --json > calibration.json
-    python3 docs/figures.py runs.jsonl calibration.json
+    batash pareto runs.jsonl --json > pareto.json
+    python3 docs/figures.py runs.jsonl calibration.json pareto.json
 """
 
 import json
@@ -230,6 +231,38 @@ def scores(calibration):
     f.save()
 
 
+def tradeoff(report):
+    f = Figure("tradeoff", 900, 470, "Median quality against median watermark score for noise, blur and compression")
+    steps = [s for s in report["steps"] if s["ranked"] and s["quality_reference"] == "direct"]
+    f.text(20, 34, "Which changes weaken the watermark for the least quality lost?", 17, bold=True)
+    f.dot(27, 59, BLUE, "best trade-off")
+    f.text(40, 63, "best trade-off")
+    f.dot(157, 59, GREY, "another change does better on both")
+    f.text(170, 63, "another change does better on both")
+    px = lambda ssim: 90 + (ssim - 0.94) * 750 / 0.06
+    py = lambda score: 410 - score * 310 / 100
+    for v in range(0, 101, 20):
+        f.path(f"M90 {py(v):.1f}H840", arrow=False, colour="#e6e6e6", width=1)
+        f.text(80, f"{py(v) + 4:.1f}", v, 13, MUTED, "end")
+    for v in (0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.0):
+        f.text(f"{px(v):.1f}", 430, f"{v:.2f}", 13, MUTED, "middle")
+    f.text(465, 454, "picture quality: median SSIM (better to the right)", 13, MUTED, "middle")
+    f.text(90, 92, "median watermark score (weaker mark lower down)", 13, MUTED)
+    f.path(f"M90 {py(5):.1f}H840", arrow=False, colour=INK, dash=True)
+    f.text(96, f"{py(5) - 7:.1f}", "threshold 5: below this the mark is no longer found", 13)
+    front = sorted((s for s in steps if s["on_frontier"]), key=lambda s: s["median_ssim"])
+    line = "L".join(f"{px(s['median_ssim']):.1f} {py(s['median_score']):.1f}" for s in front)
+    f.path("M" + line, arrow=False, colour=BLUE)
+    labels = {"webp:80", "webp:90", "webp:95", "jpeg:75", "jpeg:80", "jpeg:90", "alpha-noise:0.05", "blur:0.5"}
+    for s in steps:
+        x, y = px(s["median_ssim"]), py(s["median_score"])
+        f.dot(x, y, BLUE if s["on_frontier"] else GREY, f"{s['params']}: SSIM {s['median_ssim']:.4f}, score {s['median_score']:.1f}")
+        if s["params"] in labels:
+            below = s["on_frontier"]
+            f.text(f"{x + (9 if below else 0):.1f}", f"{y + (16 if below else -10):.1f}", s["params"], 13, anchor="start" if below else "middle")
+    f.save()
+
+
 if __name__ == "__main__":
     runs = [json.loads(line) for line in open(sys.argv[1])]
     OUT.mkdir(exist_ok=True)
@@ -239,3 +272,4 @@ if __name__ == "__main__":
     ladder(runs)
     survival(runs)
     scores(json.load(open(sys.argv[2])))
+    tradeoff(json.load(open(sys.argv[3])))

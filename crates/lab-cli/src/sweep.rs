@@ -29,9 +29,9 @@ struct Config {
     ladders: Vec<Vec<Transform>>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Status {
+pub enum Status {
     /// Within the quality limits, and the watermark was still found.
     Detected,
     /// Within the quality limits, and the watermark was not found.

@@ -1,4 +1,6 @@
-# Batash
+<p align="center">
+  <img src="assets/Untitled.webp" alt="Batash — Image Forensics & Signal Lab" width="480">
+</p>
 
 Batash is a deterministic Rust laboratory for inspecting invisible image signals, stripping container metadata, and benchmarking the trade-off among image quality, robustness, and file size.
 

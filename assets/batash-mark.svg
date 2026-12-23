@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">Batash wind mark</title>
+  <desc id="description">Three flowing wind currents form a stylized B.</desc>
+  <defs>
+    <linearGradient id="orange" x1="82" y1="130" x2="420" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFCC66"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="90" y1="360" x2="390" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="#F8FBFF"/>
+
+  <path d="M112 172C170 92 294 82 366 126C404 149 418 186 402 218C384 254 334 266 281 250"
+        fill="none" stroke="url(#orange)" stroke-width="42" stroke-linecap="round"/>
+  <path d="M112 172C144 142 181 126 221 124"
+        fill="none" stroke="#FFCC66" stroke-width="42" stroke-linecap="round"/>
+
+  <path d="M100 282C154 228 231 218 294 243C348 264 402 252 414 210"
+        fill="none" stroke="url(#blue)" stroke-width="38" stroke-linecap="round"/>
+
+  <path d="M127 354C205 394 320 402 400 348C442 320 448 278 426 250"
+        fill="none" stroke="#17233A" stroke-width="34" stroke-linecap="round"/>
+  <path d="M128 354C101 339 82 314 78 286"
+        fill="none" stroke="#17233A" stroke-width="34" stroke-linecap="round"/>
+
+  <circle cx="402" cy="218" r="15" fill="#F97316"/>
+  <circle cx="426" cy="250" r="13" fill="#2563EB"/>
+</svg>
+

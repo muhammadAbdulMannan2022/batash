@@ -16,23 +16,30 @@ Batash provides a reproducible local CLI harness for:
 
 This project does not attempt proprietary watermark key recovery or guarantee removal of closed proprietary signals.
 
-## Planned workspace
+## Usage
 
-The Rust workspace is planned as three crates:
+Requires a recent stable Rust toolchain (1.88 or later).
 
-- `crates/metrics` - PSNR, SSIM, MS-SSIM, spectral statistics, and hash utilities.
-- `crates/transforms` - Metadata stripping, pixel perturbations, filters, and re-encoding.
-- `crates/lab-cli` - The `inspect`, `sweep`, and `pareto` commands.
+```sh
+cargo build --release
 
-## CLI concept
+# Properties, embedded metadata and frequency profile (add --json for JSON)
+./target/release/batash inspect photo.webp
 
-```text
-batash inspect <IMAGE>
-batash sweep --input <IMAGE_OR_DIRECTORY> --config <CONFIG>
-batash pareto --input <RUNS.jsonl>
+# Metadata-free copy in artifacts/photo.clean.webp
+./target/release/batash strip photo.webp
 ```
 
-Exact command syntax may change while the project is under development.
+JPEG, PNG and WebP are supported. `strip` removes EXIF, XMP, C2PA/JUMBF, IPTC, text, unrecognized blocks and appended data. It copies the remaining bytes unchanged, so pixels are not re-encoded, and it keeps the color profile. C2PA manifests are detected, but their signatures are not validated.
+
+Stripping metadata does not affect watermarks carried in the pixels.
+
+## Workspace
+
+- `crates/metrics` - Hashes and spectral statistics. Planned: PSNR, SSIM, MS-SSIM.
+- `crates/transforms` - Metadata scanning and stripping. Planned: perturbations, filters, re-encoding.
+- `crates/lab-cli` - The `batash` command. Planned: `sweep` and `pareto`.
+- `crates/watermark` (planned) - An open watermark baseline and its detector.
 
 ## Determinism and safety
 
@@ -44,7 +51,7 @@ Exact command syntax may change while the project is under development.
 
 ## Status
 
-The project is currently in the design and specification phase. Development instructions will be added as the Rust workspace is established.
+Early development. `inspect` and `strip` work; quality metrics, the watermark baseline, `sweep` and `pareto` are not implemented yet.
 
 ## Contributing
 

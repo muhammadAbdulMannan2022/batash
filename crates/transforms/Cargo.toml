@@ -11,7 +11,10 @@ workspace = true
 
 [dependencies]
 image.workspace = true
+jpeg-encoder.workspace = true
 kamadak-exif.workspace = true
 serde.workspace = true
 tempfile.workspace = true
 thiserror.workspace = true
+rand_chacha.workspace = true
+webp.workspace = true

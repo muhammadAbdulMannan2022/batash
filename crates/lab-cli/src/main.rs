@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
+use batash_transforms::Transform;
 use batash_watermark::DEFAULT_STRENGTH;
 use clap::{Parser, Subcommand};
 
@@ -9,6 +10,7 @@ mod compare;
 mod files;
 mod inspect;
 mod strip;
+mod transform;
 mod watermark;
 
 /// Image forensics and watermark robustness lab.
@@ -41,6 +43,19 @@ enum Command {
     Strip {
         #[arg(required = true)]
         images: Vec<PathBuf>,
+        #[arg(long, default_value = "artifacts")]
+        out_dir: PathBuf,
+    },
+    /// Write a changed copy and report how much quality it lost
+    Transform {
+        image: PathBuf,
+        /// The change and its strength: rgb-jitter:N, alpha-noise:OPACITY,
+        /// blur:SIGMA, jpeg:QUALITY, webp:QUALITY, resize:SCALE or crop:FRACTION
+        #[arg(long)]
+        apply: Transform,
+        /// Required by rgb-jitter and alpha-noise
+        #[arg(long)]
+        seed: Option<u64>,
         #[arg(long, default_value = "artifacts")]
         out_dir: PathBuf,
     },
@@ -101,6 +116,12 @@ fn main() -> Result<()> {
         Command::Strip { images, out_dir } => images
             .iter()
             .try_for_each(|path| strip::run(path, &out_dir)),
+        Command::Transform {
+            image,
+            apply,
+            seed,
+            out_dir,
+        } => transform::run(&image, apply, seed, &out_dir),
         Command::Embed {
             image,
             key,

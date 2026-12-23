@@ -128,3 +128,32 @@ fn watermark_commands_work_together() {
     assert!(detect(&dir.path().join("1.marked.png")).contains(": DETECTED"));
     assert!(detect(&one).contains("not detected"));
 }
+
+#[test]
+fn transform_writes_the_right_file_type() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("in.png");
+    image::RgbImage::from_fn(64, 48, |x, y| {
+        image::Rgb([(x * 4) as u8, (y * 5) as u8, 90])
+    })
+    .save(&source)
+    .unwrap();
+    let run = |args: &[&str]| {
+        let mut all: Vec<&Path> = vec!["transform".as_ref(), &source];
+        all.extend(["--out-dir".as_ref(), dir.path()]);
+        all.extend(args.iter().map(Path::new));
+        batash(&all).status.success()
+    };
+
+    assert!(run(&["--apply", "jpeg:80"]));
+    assert!(
+        fs::read(dir.path().join("in.jpeg-80.jpg"))
+            .unwrap()
+            .starts_with(&[0xff, 0xd8])
+    );
+    assert!(run(&["--apply", "rgb-jitter:3", "--seed", "5"]));
+    assert!(dir.path().join("in.rgb-jitter-3-seed-5.png").exists());
+
+    assert!(!run(&["--apply", "rgb-jitter:3"]), "a seed is required");
+    assert!(!run(&["--apply", "jpeg:0"]));
+}

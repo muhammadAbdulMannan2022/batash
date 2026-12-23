@@ -18,7 +18,7 @@ This project does not attempt proprietary watermark key recovery or guarantee re
 
 ## Usage
 
-Requires a recent stable Rust toolchain (1.88 or later).
+Requires a recent stable Rust toolchain (1.88 or later) and a C compiler, which builds the WebP encoder.
 
 ```sh
 cargo build --release
@@ -31,6 +31,10 @@ cargo build --release
 
 # PSNR, SSIM, MS-SSIM and high-frequency change between two same-size images
 ./target/release/batash compare original.png changed.png
+
+# Apply one repeatable change and report the quality lost
+./target/release/batash transform photo.webp --apply jpeg:75
+./target/release/batash transform photo.webp --apply rgb-jitter:4 --seed 1
 
 # Embed the open test watermark, then look for it
 ./target/release/batash embed photo.webp --key 42
@@ -47,7 +51,7 @@ Stripping metadata does not affect watermarks carried in the pixels.
 ## Workspace
 
 - `crates/metrics` - Hashes, spectral statistics, PSNR, SSIM and MS-SSIM.
-- `crates/transforms` - Metadata scanning and stripping. Planned: perturbations, filters, re-encoding.
+- `crates/transforms` - Metadata scanning and stripping, plus noise, blur, resize, crop, JPEG and WebP transforms.
 - `crates/lab-cli` - The `batash` command. Planned: `sweep` and `pareto`.
 - `crates/watermark` - An open spread-spectrum DCT watermark and its detector.
 
@@ -63,7 +67,7 @@ The watermark is a measuring baseline, not a security feature: anyone with the k
 
 ## Status
 
-Early development. `inspect`, `strip`, `compare` and the watermark commands work; `sweep` and `pareto` are not implemented yet.
+Early development. `inspect`, `strip`, `compare`, `transform` and the watermark commands work; `sweep` and `pareto` are not implemented yet.
 
 ## Contributing
 

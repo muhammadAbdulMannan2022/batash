@@ -2,34 +2,38 @@ use std::{fs, io::Cursor, path::Path};
 
 use anyhow::{Context, Result};
 use batash_metrics::{Plane, SpectralSummary, sha256_hex, spectral_summary};
-use batash_transforms::{ExifSummary, Format, PartKind, exif_summary, scan};
+use batash_transforms::{
+    ExifSummary, Format, OriginClaims, PartKind, exif_summary, origin_claims, scan,
+};
 use image::{ImageDecoder, ImageReader};
 use serde::Serialize;
 
 #[derive(Serialize)]
-struct Report {
-    path: String,
-    format: Format,
-    width: u32,
-    height: u32,
+pub struct Report {
+    pub path: String,
+    pub format: Format,
+    pub width: u32,
+    pub height: u32,
     /// Pixel layout after decoding, such as `Rgb8`.
-    color_type: String,
-    has_alpha: bool,
-    byte_size: usize,
-    sha256: String,
-    has_metadata: bool,
+    pub color_type: String,
+    pub has_alpha: bool,
+    pub byte_size: usize,
+    pub sha256: String,
+    pub has_metadata: bool,
     /// Metadata and the colour profile; plain image data is left out.
-    embedded: Vec<Embedded>,
-    exif: Option<ExifSummary>,
-    spectrum: Option<SpectralSummary>,
+    pub embedded: Vec<Embedded>,
+    pub exif: Option<ExifSummary>,
+    /// What the file claims about its origin; not verified.
+    pub origin: OriginClaims,
+    pub spectrum: Option<SpectralSummary>,
 }
 
 #[derive(Serialize)]
-struct Embedded {
-    kind: PartKind,
-    label: String,
-    offset: usize,
-    bytes: usize,
+pub struct Embedded {
+    pub kind: PartKind,
+    pub label: String,
+    pub offset: usize,
+    pub bytes: usize,
 }
 
 pub fn run(path: &Path, json: bool) -> Result<()> {
@@ -42,7 +46,12 @@ pub fn run(path: &Path, json: bool) -> Result<()> {
     Ok(())
 }
 
-fn inspect(path: &Path) -> Result<Report> {
+pub fn origin(bytes: &[u8]) -> Result<OriginClaims> {
+    let (format, parts) = scan(bytes)?;
+    Ok(origin_claims(bytes, format, &parts))
+}
+
+pub fn inspect(path: &Path) -> Result<Report> {
     let bytes = fs::read(path)?;
     let (format, parts) = scan(&bytes)?;
 
@@ -63,6 +72,7 @@ fn inspect(path: &Path) -> Result<Report> {
         byte_size: bytes.len(),
         sha256: sha256_hex(&bytes),
         has_metadata: parts.iter().any(|p| p.kind.is_metadata()),
+        origin: origin_claims(&bytes, format, &parts),
         exif: parts
             .iter()
             .filter(|p| p.kind == PartKind::Exif)
@@ -119,6 +129,12 @@ fn print_text(r: &Report) {
                 println!("    {name}: {value}");
             }
         }
+    }
+    if r.origin.ai_generated {
+        println!("  origin    labelled as AI-generated");
+    }
+    if r.origin.pixel_watermark {
+        println!("  origin    says a pixel watermark was added");
     }
     match r.spectrum {
         Some(s) => println!(

@@ -133,12 +133,26 @@ This holds for the same program on the same computer. A different processor may 
 
 | Folder | Start reading at |
 |---|---|
-| [crates/lab-cli](../crates/lab-cli) | [sweep.rs](../crates/lab-cli/src/sweep.rs) for the full process, [pareto.rs](../crates/lab-cli/src/pareto.rs) for the summary |
-| [crates/transforms](../crates/transforms) | [container.rs](../crates/transforms/src/container.rs) for metadata, [transform.rs](../crates/transforms/src/transform.rs) for the changes |
+| [crates/lab-cli](../crates/lab-cli) | [sweep.rs](../crates/lab-cli/src/sweep.rs) for the full process, [pareto.rs](../crates/lab-cli/src/pareto.rs) for the summary, [quick.rs](../crates/lab-cli/src/quick.rs) for the short form |
+| [crates/transforms](../crates/transforms) | [container.rs](../crates/transforms/src/container.rs) for metadata, [origin.rs](../crates/transforms/src/origin.rs) for AI labels, [transform.rs](../crates/transforms/src/transform.rs) for the changes |
 | [crates/watermark](../crates/watermark) | [lib.rs](../crates/watermark/src/lib.rs) for the whole watermark |
 | [crates/metrics](../crates/metrics) | [quality.rs](../crates/metrics/src/quality.rs) for PSNR and SSIM |
 
 ## Try it
+
+For everyday use there is a short form that can do several things at once:
+
+```sh
+# What is hidden in this file? Then save a copy without metadata
+batash -d -rm -in photo.webp -out clean.webp
+
+# Hide the test mark, save as JPEG 60, and look for the mark again
+batash -mark 42 -t jpeg:60 -find 42 photo.webp
+```
+
+`-d` also reports what a file says about its own origin, such as an AI label or a declared watermark. These are claims: Batash does not check their signatures.
+
+The lab commands give full control:
 
 ```sh
 cargo build --release

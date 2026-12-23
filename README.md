@@ -1,89 +1,103 @@
 <p align="center">
-  <img src="assets/Untitled.webp" alt="Batash — Image Forensics & Signal Lab" width="480">
+  <img src="assets/Untitled.webp" alt="Batash: Image Forensics & Signal Lab" width="480">
 </p>
 
-Batash is a deterministic Rust laboratory for inspecting invisible image signals, stripping container metadata, and benchmarking the trade-off among image quality, robustness, and file size.
+<h3 align="center">See what your pictures are hiding.</h3>
 
-**[How Batash works](docs/how-it-works.md)** explains the whole system with diagrams and results.
+<p align="center">
+  <a href="https://github.com/muhammadAbdulMannan2022/batash/actions/workflows/ci.yml"><img src="https://github.com/muhammadAbdulMannan2022/batash/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fe0ff" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/made%20with-Rust-ff8a5c" alt="Made with Rust">
+  <img src="https://img.shields.io/badge/runs-100%25%20offline-8dffd9" alt="Runs offline">
+</p>
 
-## Purpose
+Your photos can carry your location, your camera details, and a record of the AI that made them. **Batash shows you what is in there, removes the metadata without touching a single pixel, and lets you test how tough invisible watermarks really are.**
 
-Batash provides a reproducible local CLI harness for:
+One command. No account, no upload: everything runs on your computer.
 
-- Inspecting image dimensions, channels, container metadata, and frequency characteristics.
-- Creating metadata-stripped copies without modifying original images.
-- Evaluating open, reproducible watermarking baselines.
-- Applying budgeted pixel, geometric, and re-encoding transforms.
-- Recording quality-vs-robustness experiments as JSONL or CSV.
+<p align="center">
+  <img src="assets/demo.svg" alt="Batash finds AI labels and metadata in a photo, removes the metadata, then tests a watermark" width="860">
+</p>
 
-This project does not attempt proprietary watermark key recovery or guarantee removal of closed proprietary signals.
+## Install
 
-## Usage
-
-Requires a recent stable Rust toolchain (1.88 or later) and a C compiler, which builds the WebP encoder.
+You need [Rust](https://rustup.rs) 1.88 or later and a C compiler.
 
 ```sh
-cargo build --release
-
-# Properties, embedded metadata and frequency profile (add --json for JSON)
-./target/release/batash inspect photo.webp
-
-# Metadata-free copy in artifacts/photo.clean.webp
-./target/release/batash strip photo.webp
-
-# PSNR, SSIM, MS-SSIM and high-frequency change between two same-size images
-./target/release/batash compare original.png changed.png
-
-# Apply one repeatable change and report the quality lost
-./target/release/batash transform photo.webp --apply jpeg:75
-./target/release/batash transform photo.webp --apply rgb-jitter:4 --seed 1
-
-# Embed the open test watermark, then look for it
-./target/release/batash embed photo.webp --key 42
-./target/release/batash detect artifacts/photo.marked.png --key 42
-
-# Measure how well the detector separates marked and clean images
-./target/release/batash calibrate samples/
-
-# Test how well the watermark survives; results go to artifacts/runs.jsonl
-./target/release/batash sweep samples/
-
-# Summarize the results and export them as CSV
-./target/release/batash pareto artifacts/runs.jsonl --csv artifacts/runs.csv
+cargo install --git https://github.com/muhammadAbdulMannan2022/batash batash-cli
 ```
 
-JPEG, PNG and WebP are supported. `strip` removes EXIF, XMP, C2PA/JUMBF, IPTC, text, unrecognized blocks and appended data. It copies the remaining bytes unchanged, so pixels are not re-encoded, and it keeps the color profile. C2PA manifests are detected, but their signatures are not validated.
+## Use it
 
-Stripping metadata does not affect watermarks carried in the pixels.
+```sh
+batash photo.webp                          # what is hidden in this file?
+batash -rm photo.webp                      # save a copy without metadata
+batash -d -rm -in a.webp -out b.webp       # look, clean, and choose the name
+batash -rm -in photos/ -out clean/         # clean a whole folder
+batash -in a.png -out b.webp -q 80         # convert
+batash -mark 42 -t jpeg:60 -find 42 a.png  # hide a mark, attack it, look for it
+```
 
-## Workspace
+| Flag | What it does |
+|---|---|
+| `-d` | Detect metadata, GPS location, AI labels and declared watermarks |
+| `-rm` | Remove metadata. Pixels stay identical |
+| `-t CHANGE` | Change the picture: `jpeg:75`, `webp:75`, `blur:1`, `resize:0.5`, `crop:0.1`, `rgb-jitter:4`, `alpha-noise:0.05`. Repeat it to combine changes |
+| `-mark KEY` | Hide Batash's open test watermark, using a number as the key |
+| `-find KEY` | Look for that watermark |
+| `-in`, `-out` | Files or folders. Without `-out`, the new file goes beside the original |
+| `-q N` | JPEG or WebP quality, 1 to 100 |
+| `-seed N` | Repeat the same random noise |
+| `-json` | Print what `-d` finds as JSON, for scripts |
 
-- `crates/metrics` - Hashes, spectral statistics, PSNR, SSIM and MS-SSIM.
-- `crates/transforms` - Metadata scanning and stripping, plus noise, blur, resize, crop, JPEG and WebP transforms.
-- `crates/lab-cli` - The `batash` command.
-- `crates/watermark` - An open spread-spectrum DCT watermark and its detector.
+JPEG, PNG and WebP are supported. **Your originals are never changed, and existing files are never overwritten.**
 
-The watermark is a measuring baseline, not a security feature: anyone with the key can detect or remove it, and it does not survive cropping or resizing. Results for it say nothing about closed systems such as SynthID.
+## Good to know
 
-## Determinism and safety
+- **`-rm` removes metadata, not watermarks in the pixels.** If a file says it carries one, such as Google's SynthID, Batash tells you that it is still there.
+- **An AI label is a claim made by the file.** Batash reads it but does not check its signature. A picture without a label can still be AI-made.
+- **`-mark` is for experiments, not protection.** Its method is public.
 
-- Every randomized transform accepts an explicit PRNG seed.
-- Source images are never overwritten.
-- Generated files are written to a dedicated artifact directory.
-- Transform runs stop at configured PSNR or SSIM quality floors.
-- Censored and failed runs are reported rather than silently retried.
+## The lab
 
-## Status
+Batash also measures how far a picture can be changed before a hidden watermark disappears, and what that costs in quality.
 
-Early development. All planned commands work; output formats may still change.
+```sh
+batash calibrate photos/                                      # can the detector be trusted?
+batash sweep photos/                                          # attack the mark, step by step
+batash pareto artifacts/runs.jsonl --csv artifacts/runs.csv   # which attacks cost the least?
+```
+
+<p align="center">
+  <img src="docs/images/tradeoff.svg" alt="Median quality against median watermark score for each change" width="760">
+</p>
+
+On 24 test photos, Batash's own watermark survived every noise, blur and compression setting that kept the picture looking good. Resizing or cropping hid it every time. These results are about this simple watermark only.
+
+**[How Batash works](docs/how-it-works.md)** explains everything with diagrams, for beginners too.
+
+<details>
+<summary><strong>All commands</strong></summary>
+
+| Command | What it does |
+|---|---|
+| `inspect` | Full technical report on a picture |
+| `strip` | Metadata-free copies, saved in `artifacts/` |
+| `compare` | PSNR, SSIM and MS-SSIM between two pictures |
+| `transform` | One repeatable change, with its quality cost |
+| `embed`, `detect` | Add or look for the test watermark, with full control |
+| `calibrate` | How well the detector separates marked and clean pictures |
+| `sweep` | The full robustness experiment |
+| `pareto` | Summary, best trade-offs and CSV export |
+
+Run `batash COMMAND --help` for the options.
+
+</details>
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development expectations.
+Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please read [SECURITY.md](SECURITY.md) before reporting a security problem.
 
-Please review [SECURITY.md](SECURITY.md) before reporting security concerns.
+A great first challenge: **make the watermark survive cropping.**
 
-## License
-
-Batash is available under the [MIT License](LICENSE).
-
+*Batash (বাতাস) means "wind" in Bengali.* Released under the [MIT License](LICENSE).

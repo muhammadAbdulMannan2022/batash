@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 599" role="img" aria-label="Terminal session: batash finds AI labels and metadata in a photo, removes the metadata, then tests a watermark">
+<rect width="900" height="599" rx="14" fill="#0b1026"/><circle cx="26" cy="24" r="6.5" fill="#ff8a5c"/><circle cx="48" cy="24" r="6.5" fill="#ffd166"/><circle cx="70" cy="24" r="6.5" fill="#8dffd9"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14.5" xml:space="preserve">
+<text x="24" y="66"><tspan fill="#3fe0ff">$ </tspan><tspan fill="#ffffff" font-weight="700">batash photo.webp</tspan></text>
+<text x="24" y="89"><tspan fill="#b9c8f5">photo.webp  WebP, 1728x576, 125.5 KB</tspan></text>
+<text x="24" y="112">  <tspan fill="#ffd166" font-weight="700">!</tspan><tspan fill="#ffffff"> AI-generated        </tspan><tspan fill="#b9c8f5"> the file says so itself</tspan></text>
+<text x="24" y="135">  <tspan fill="#ffd166" font-weight="700">!</tspan><tspan fill="#ffffff"> pixel watermark     </tspan><tspan fill="#b9c8f5"> the file says one was added</tspan></text>
+<text x="24" y="158"><tspan fill="#b9c8f5">      &quot;Created by Google Generative AI.&quot;</tspan></text>
+<text x="24" y="181"><tspan fill="#b9c8f5">      &quot;Added imperceptible SynthId watermark.&quot;</tspan></text>
+<text x="24" y="204"><tspan fill="#b9c8f5">      &quot;Opened by Google&quot;</tspan></text>
+<text x="24" y="227">  <tspan fill="#ffd166" font-weight="700">!</tspan><tspan fill="#ffffff"> EXIF                </tspan><tspan fill="#b9c8f5"> 2.6 KB, Picasa, thumbnail</tspan></text>
+<text x="24" y="250">  <tspan fill="#ffd166" font-weight="700">!</tspan><tspan fill="#ffffff"> C2PA manifest       </tspan><tspan fill="#b9c8f5"> 24.8 KB, signature not checked</tspan></text>
+<text x="24" y="273"><tspan fill="#b9c8f5"></tspan></text>
+<text x="24" y="296"><tspan fill="#3fe0ff">$ </tspan><tspan fill="#ffffff" font-weight="700">batash -rm -in photo.webp -out clean.webp</tspan></text>
+<text x="24" y="319"><tspan fill="#8dffd9" font-weight="700">saved</tspan><tspan fill="#ffffff"> clean.webp</tspan></text>
+<text x="24" y="342"><tspan fill="#b9c8f5">  125.5 KB -&gt; 98.1 KB</tspan></text>
+<text x="24" y="365"><tspan fill="#b9c8f5">  removed 27.4 KB of metadata; pixels identical</tspan></text>
+<text x="24" y="388">  <tspan fill="#ffd166" font-weight="700">note:</tspan><tspan fill="#b9c8f5"> this file&#x27;s record mentions a watermark in the pixels; -rm removes metadata only</tspan></text>
+<text x="24" y="411"><tspan fill="#b9c8f5"></tspan></text>
+<text x="24" y="434"><tspan fill="#3fe0ff">$ </tspan><tspan fill="#ffffff" font-weight="700">batash -mark 42 -t jpeg:60 -find 42 photo.webp</tspan></text>
+<text x="24" y="457"><tspan fill="#8dffd9" font-weight="700">saved</tspan><tspan fill="#ffffff"> photo.new.jpg</tspan></text>
+<text x="24" y="480"><tspan fill="#b9c8f5">  125.5 KB -&gt; 66.3 KB</tspan></text>
+<text x="24" y="503"><tspan fill="#b9c8f5">  hid the test watermark with key 42</tspan></text>
+<text x="24" y="526"><tspan fill="#b9c8f5">  applied jpeg:60</tspan></text>
+<text x="24" y="549"><tspan fill="#b9c8f5">  quality: PSNR 37.1 dB, SSIM 0.969</tspan></text>
+<text x="24" y="572"><tspan fill="#8dffd9" font-weight="700">FOUND</tspan><tspan fill="#ffffff"> test watermark, key 42, in photo.new.jpg (score 47.6, needs 5)</tspan></text></g></svg>

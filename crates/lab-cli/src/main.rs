@@ -2,22 +2,23 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use batash_transforms::Transform;
-use batash_watermark::DEFAULT_STRENGTH;
-use clap::{Parser, Subcommand};
+use batash_watermark::{DEFAULT_STRENGTH, DEFAULT_THRESHOLD};
+use clap::{CommandFactory, Parser, Subcommand};
 
 mod calibrate;
 mod compare;
 mod files;
 mod inspect;
 mod pareto;
+mod quick;
 mod strip;
 mod sweep;
 mod transform;
 mod watermark;
 
-/// Image forensics and watermark robustness lab.
+/// See what is hidden in a picture, remove it, and test invisible watermarks.
 #[derive(Parser)]
-#[command(version)]
+#[command(name = "batash", version, after_help = quick::HELP)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -108,7 +109,7 @@ enum Command {
         #[arg(long)]
         key: u64,
         /// Scores above this count as detected; `calibrate` suggests a value
-        #[arg(long, default_value_t = 5.0)]
+        #[arg(long, default_value_t = DEFAULT_THRESHOLD)]
         threshold: f64,
     },
     /// Measure how well the detector separates marked images from clean ones
@@ -136,6 +137,16 @@ enum Command {
 }
 
 fn main() -> Result<()> {
+    let args: Vec<_> = std::env::args_os().collect();
+    let command = Cli::command();
+    let names: Vec<&str> = command.get_subcommands().map(|c| c.get_name()).collect();
+    if args.len() == 1 {
+        println!("{}\n\nMore commands: batash --help", quick::HELP);
+        return Ok(());
+    }
+    if quick::matches(&args, &names) {
+        return quick::run(args);
+    }
     match Cli::parse().command {
         Command::Inspect { images, json } => {
             images.iter().try_for_each(|path| inspect::run(path, json))

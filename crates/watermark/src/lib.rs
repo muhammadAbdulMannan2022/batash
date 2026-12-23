@@ -22,6 +22,10 @@ const STEP: f64 = 1.0 / 255.0;
 /// Default embedding amplitude, in 8-bit brightness steps.
 pub const DEFAULT_STRENGTH: f64 = 2.0;
 
+/// Default score above which the watermark counts as found. Chance alone exceeds
+/// it about once in 3.5 million tries.
+pub const DEFAULT_THRESHOLD: f64 = 5.0;
+
 type Basis = [[f64; BLOCK * BLOCK]; COEFFICIENTS];
 
 /// Orthonormal DCT-II basis images for the chosen coefficients.

@@ -53,10 +53,11 @@ enum Command {
     Transform {
         image: PathBuf,
         /// The change and its strength: rgb-jitter:N, alpha-noise:OPACITY,
+        /// edge-noise:OPACITY,
         /// blur:SIGMA, jpeg:QUALITY, webp:QUALITY, resize:SCALE or crop:FRACTION
         #[arg(long)]
         apply: Transform,
-        /// Required by rgb-jitter and alpha-noise
+        /// Required by rgb-jitter, alpha-noise and edge-noise
         #[arg(long)]
         seed: Option<u64>,
         #[arg(long, default_value = "artifacts")]

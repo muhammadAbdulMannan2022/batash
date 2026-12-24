@@ -1,9 +1,10 @@
 use batash_transforms::{QualityReference, Transform, TransformError, flatten, scan};
 use image::{DynamicImage, GenericImageView, Rgb, RgbImage, Rgba, RgbaImage};
 
-const ALL: [&str; 7] = [
+const ALL: [&str; 8] = [
     "rgb-jitter:4",
     "alpha-noise:0.05",
+    "edge-noise:0.2",
     "blur:1.5",
     "jpeg:75",
     "webp:75",
@@ -209,4 +210,25 @@ fn names_round_trip_and_bad_values_are_rejected() {
     ] {
         assert!(text.parse::<Transform>().is_err(), "{text}");
     }
+}
+
+#[test]
+fn edge_noise_gathers_at_edges() {
+    // Two flat halves with one vertical edge between columns 31 and 32.
+    let image = DynamicImage::from(RgbImage::from_fn(64, 64, |x, _| {
+        Rgb([if x < 32 { 80 } else { 160 }; 3])
+    }));
+    let out = apply("edge-noise:0.3", &image).to_rgb8();
+    let before = image.to_rgb8();
+    let change = |columns: std::ops::Range<u32>| {
+        let count = 3.0 * 64.0 * f64::from(columns.end - columns.start);
+        let total: u32 = columns
+            .flat_map(|x| (0..64).map(move |y| (x, y)))
+            .flat_map(|at| (0..3).map(move |c| (at, c)))
+            .map(|(at, c)| u32::from(out[at][c].abs_diff(before[at][c])))
+            .sum();
+        f64::from(total) / count
+    };
+    let (edge, flat) = (change(31..33), change(0..20));
+    assert!(flat > 0.0 && edge > 5.0 * flat, "edge {edge}, flat {flat}");
 }

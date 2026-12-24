@@ -42,7 +42,7 @@ batash -mark 42 -t jpeg:60 -find 42 a.png  # hide a mark, attack it, look for it
 |---|---|
 | `-d` | Detect metadata, GPS location, AI labels and declared watermarks |
 | `-rm` | Remove metadata. Pixels stay identical |
-| `-t CHANGE` | Change the picture: `jpeg:75`, `webp:75`, `blur:1`, `resize:0.5`, `crop:0.1`, `rgb-jitter:4`, `alpha-noise:0.05`. Repeat it to combine changes |
+| `-t CHANGE` | Change the picture: `jpeg:75`, `webp:75`, `blur:1`, `resize:0.5`, `crop:0.1`, `rgb-jitter:4`, `alpha-noise:0.05`, `edge-noise:0.2`. Repeat it to combine changes |
 | `-mark KEY` | Hide Batash's open test watermark, using a number as the key |
 | `-find KEY` | Look for that watermark |
 | `-in`, `-out` | Files or folders. Without `-out`, the new file goes beside the original |
@@ -75,6 +75,8 @@ batash pareto artifacts/runs.jsonl --csv artifacts/runs.csv   # which attacks co
 On 24 test photos, Batash's own watermark survived every noise, blur and compression setting that kept the picture looking good. Resizing or cropping hid it every time. These results are about this simple watermark only.
 
 **[How Batash works](docs/how-it-works.md)** explains everything with diagrams, for beginners too.
+
+**[Security roadmap](docs/security-roadmap.md)** is the plan for turning Batash into a security gate for pictures.
 
 <details>
 <summary><strong>All commands</strong></summary>

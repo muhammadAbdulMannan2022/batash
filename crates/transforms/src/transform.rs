@@ -25,6 +25,9 @@ pub enum Transform {
     /// Lays random colour over the image with this opacity, `0..=1`. The
     /// image's own alpha is unchanged.
     AlphaNoise(f64),
+    /// Random colour that is strongest along edges, where it is hardest to see.
+    /// The value is the highest opacity, `0..=1`; see [`edge_noise`].
+    EdgeNoise(f64),
     /// Gaussian blur with this sigma, in pixels.
     Blur(f64),
     /// Lossy JPEG with 4:2:0 colour, at this quality. Transparency becomes white.
@@ -85,6 +88,7 @@ impl Transform {
         match self {
             Self::RgbJitter(_) => "rgb-jitter",
             Self::AlphaNoise(_) => "alpha-noise",
+            Self::EdgeNoise(_) => "edge-noise",
             Self::Blur(_) => "blur",
             Self::Jpeg(_) => "jpeg",
             Self::Webp(_) => "webp",
@@ -100,13 +104,16 @@ impl Transform {
             Self::RgbJitter(n) => f64::from(n),
             Self::Jpeg(q) | Self::Webp(q) => -f64::from(q),
             Self::Resize(s) => s.ln().abs(),
-            Self::AlphaNoise(v) | Self::Blur(v) | Self::Crop(v) => v,
+            Self::AlphaNoise(v) | Self::EdgeNoise(v) | Self::Blur(v) | Self::Crop(v) => v,
         }
     }
 
     /// Whether [`apply`](Self::apply) needs a seed.
     pub fn is_random(self) -> bool {
-        matches!(self, Self::RgbJitter(_) | Self::AlphaNoise(_))
+        matches!(
+            self,
+            Self::RgbJitter(_) | Self::AlphaNoise(_) | Self::EdgeNoise(_)
+        )
     }
 
     pub fn quality_reference(self) -> QualityReference {
@@ -120,7 +127,7 @@ impl Transform {
     fn check(self) -> Result<(), TransformError> {
         let (valid, expected) = match self {
             Self::RgbJitter(n) => (n >= 1, "1 to 255"),
-            Self::AlphaNoise(a) => (a > 0.0 && a <= 1.0, "above 0, up to 1"),
+            Self::AlphaNoise(a) | Self::EdgeNoise(a) => (a > 0.0 && a <= 1.0, "above 0, up to 1"),
             Self::Blur(s) => (s > 0.0 && s <= 50.0, "above 0, up to 50"),
             Self::Jpeg(q) | Self::Webp(q) => ((1..=100).contains(&q), "1 to 100"),
             Self::Resize(s) => (s > 0.0 && s <= 4.0, "above 0, up to 4"),
@@ -168,6 +175,7 @@ impl Transform {
                     (noise * opacity + f64::from(v) * (1.0 - opacity)).round() as u8
                 })
             }
+            Self::EdgeNoise(opacity) => edge_noise(image, opacity, &mut random()?),
             Self::Blur(sigma) => {
                 premultiplied(image, |pixels| imageops::blur(pixels, sigma as f32))
             }
@@ -218,7 +226,11 @@ impl fmt::Display for Transform {
         write!(f, "{}:", self.name())?;
         match self {
             Self::RgbJitter(v) | Self::Jpeg(v) | Self::Webp(v) => write!(f, "{v}"),
-            Self::AlphaNoise(v) | Self::Blur(v) | Self::Resize(v) | Self::Crop(v) => {
+            Self::AlphaNoise(v)
+            | Self::EdgeNoise(v)
+            | Self::Blur(v)
+            | Self::Resize(v)
+            | Self::Crop(v) => {
                 write!(f, "{v}")
             }
         }
@@ -244,6 +256,7 @@ impl FromStr for Transform {
         let transform = match name {
             "rgb-jitter" => Self::RgbJitter(whole()?),
             "alpha-noise" => Self::AlphaNoise(real()?),
+            "edge-noise" => Self::EdgeNoise(real()?),
             "blur" => Self::Blur(real()?),
             "jpeg" => Self::Jpeg(whole()?),
             "webp" => Self::Webp(whole()?),
@@ -297,6 +310,75 @@ fn map_colour(image: &DynamicImage, mut change: impl FnMut(u8) -> u8) -> Dynamic
         _ => unreachable!("to_8bit returns only RGB and RGBA"),
     }
     image
+}
+
+/// Blends in random colour, with an opacity that follows the image's edges.
+///
+/// Each pixel gets a random opacity between a fifth of `strongest` and all of
+/// it, plus a shift of up to two steps per channel. Both are scaled by how strong
+/// the edge is there, and flat areas keep a tenth of the effect.
+fn edge_noise(image: &DynamicImage, strongest: f64, rng: &mut impl Rng) -> DynamicImage {
+    const WEAKEST: f64 = 0.2;
+    const FLAT_AREAS: f64 = 0.1;
+    const SHIFT: f64 = 2.0;
+    let mut unit = || f64::from(rng.next_u32()) / f64::from(u32::MAX);
+
+    let edges = edge_strength(&flatten(image));
+    let mut image = to_8bit(image);
+    let mut change = |colour: &mut [u8], edge: f64| {
+        let weight = FLAT_AREAS + (1.0 - FLAT_AREAS) * edge;
+        let opacity = strongest * (WEAKEST + (1.0 - WEAKEST) * unit()) * weight;
+        for v in colour {
+            let shifted = f64::from(*v) + SHIFT * weight * (2.0 * unit() - 1.0);
+            let blended = shifted * (1.0 - opacity) + 255.0 * unit() * opacity;
+            *v = blended.round().clamp(0.0, 255.0) as u8;
+        }
+    };
+    match &mut image {
+        DynamicImage::ImageRgb8(pixels) => {
+            for (pixel, edge) in pixels.pixels_mut().zip(edges) {
+                change(&mut pixel.0, edge);
+            }
+        }
+        DynamicImage::ImageRgba8(pixels) => {
+            for (pixel, edge) in pixels.pixels_mut().zip(edges) {
+                change(&mut pixel.0[..3], edge);
+            }
+        }
+        _ => unreachable!("to_8bit returns only RGB and RGBA"),
+    }
+    image
+}
+
+/// Sobel edge strength of the brightness, in reading order. A step of a tenth
+/// of the brightness range or more counts as a full edge, 1.
+fn edge_strength(image: &RgbImage) -> Vec<f64> {
+    const FULL_EDGE: f64 = 0.4; // what Sobel returns for a step of 0.1
+    let (width, height) = image.dimensions();
+    let luma: Vec<f64> = image
+        .pixels()
+        .map(|p| {
+            let [r, g, b] = p.0.map(f64::from);
+            (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+        })
+        .collect();
+    let mut out = Vec::with_capacity(luma.len());
+    for y in 0..height {
+        for x in 0..width {
+            // Pixels outside the image repeat the nearest one inside.
+            let at = |dx: i64, dy: i64| {
+                let x = (i64::from(x) + dx).clamp(0, i64::from(width) - 1) as usize;
+                let y = (i64::from(y) + dy).clamp(0, i64::from(height) - 1) as usize;
+                luma[y * width as usize + x]
+            };
+            let across =
+                at(1, -1) + 2.0 * at(1, 0) + at(1, 1) - at(-1, -1) - 2.0 * at(-1, 0) - at(-1, 1);
+            let down =
+                at(-1, 1) + 2.0 * at(0, 1) + at(1, 1) - at(-1, -1) - 2.0 * at(0, -1) - at(1, -1);
+            out.push((across.hypot(down) / FULL_EDGE).min(1.0));
+        }
+    }
+    out
 }
 
 /// Runs a filter that mixes neighbouring pixels with colour weighted by alpha,

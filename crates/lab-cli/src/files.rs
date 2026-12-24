@@ -4,6 +4,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+use batash_transforms::Format;
 
 /// Writes `<out_dir>/<name of source>.<tag>.<extension>` without overwriting.
 pub fn write_artifact(
@@ -52,4 +53,31 @@ pub fn expand(paths: &[PathBuf]) -> Result<Vec<PathBuf>> {
         images.extend(found);
     }
     Ok(images)
+}
+
+pub enum Name {
+    /// It fits the contents, or there is no extension to judge.
+    Fine,
+    /// The extension of another picture format.
+    OtherPicture,
+    /// The extension of something that is not a picture.
+    NotAPicture,
+}
+
+/// Compares the extension of a picture file with its real format.
+pub fn check_name(path: &Path, format: Format) -> Name {
+    let Some(extension) = path.extension() else {
+        return Name::Fine;
+    };
+    let named = match extension.to_ascii_lowercase().to_str() {
+        Some("jpg" | "jpeg" | "jpe" | "jfif") => Format::Jpeg,
+        Some("png" | "apng") => Format::Png,
+        Some("webp") => Format::Webp,
+        _ => return Name::NotAPicture,
+    };
+    if named == format {
+        Name::Fine
+    } else {
+        Name::OtherPicture
+    }
 }

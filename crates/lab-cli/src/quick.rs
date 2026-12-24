@@ -10,7 +10,9 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use batash_metrics::{Plane, compare};
-use batash_transforms::{Format, PartKind, QualityReference, Transform, decode, scan, strip_bytes};
+use batash_transforms::{
+    Format, HiddenKind, PartKind, QualityReference, Transform, decode, scan, strip_bytes,
+};
 use batash_watermark::{DEFAULT_STRENGTH, DEFAULT_THRESHOLD, Detector};
 use clap::Parser;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
@@ -445,6 +447,26 @@ fn print_findings(r: &inspect::Report, look: &Look) {
             detail += ", signature not checked";
         }
         found(&kind.to_string(), &detail);
+    }
+
+    if r.wrong_name {
+        found("wrong name", &format!("this is really a {format} file"));
+    }
+    for h in r.hidden.iter().take(inspect::MOST_SHOWN) {
+        let name = match h.kind {
+            HiddenKind::File => "hidden file",
+            HiddenKind::Script => "suspicious text",
+            HiddenKind::Unreadable => "unreadable data",
+            HiddenKind::Odd => "unusual",
+        };
+        found(name, &h.to_string());
+    }
+    if r.hidden.len() > inspect::MOST_SHOWN {
+        let more = r.hidden.len() - inspect::MOST_SHOWN;
+        found(
+            "more",
+            &format!("{more} other findings; use -json to see all"),
+        );
     }
 
     if kinds.is_empty() {

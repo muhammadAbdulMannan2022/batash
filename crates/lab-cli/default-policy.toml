@@ -14,8 +14,9 @@ formats = ["jpeg", "png", "webp"]
 # GPS data. Cleaning removes the whole metadata block that contains it.
 location = "clean"
 
-# Data attached after the end of the picture. Some phones attach a short video
-# or an HDR layer to each photo; use "clean" if you expect those.
+# Anything attached after the end of the picture, and files or scripts inside its
+# metadata. Some phones attach a short video or an HDR layer to each photo; use
+# "clean" if you expect those. What cannot be removed is blocked even then.
 hidden_files = "block"
 
 # Camera details, comments, editing history, origin records and anything unknown.

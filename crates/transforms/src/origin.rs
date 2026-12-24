@@ -5,7 +5,7 @@
 
 use serde::Serialize;
 
-use crate::{Format, Part, PartKind};
+use crate::{Format, Part, PartKind, records};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize)]
 pub struct OriginClaims {
@@ -48,7 +48,7 @@ pub fn origin_claims(bytes: &[u8], format: Format, parts: &[Part]) -> OriginClai
         }
     }
     claims.ai_generated = names_ai_source(&manifest)
-        || names_ai_source(&joined(bytes, format, parts, PartKind::Xmp))
+        || names_ai_source_in_xmp(bytes, format, parts)
         || !claims.generator_settings.is_empty();
     claims.history = descriptions(&manifest);
     claims.pixel_watermark = contains(&manifest, b"c2pa.watermarked")
@@ -64,7 +64,7 @@ pub fn origin_claims(bytes: &[u8], format: Format, parts: &[Part]) -> OriginClai
 /// A JPEG segment holds at most 64 KB, so larger XMP and JUMBF records are split
 /// over several, each with its own header. Text can be cut in two at the seam,
 /// and looking at the segments one by one would miss it.
-pub fn joined(bytes: &[u8], format: Format, parts: &[Part], kind: PartKind) -> Vec<u8> {
+pub(crate) fn joined(bytes: &[u8], format: Format, parts: &[Part], kind: PartKind) -> Vec<u8> {
     let mut out = Vec::new();
     for part in parts.iter().filter(|p| p.kind == kind) {
         let data = &bytes[part.payload.clone()];
@@ -89,6 +89,18 @@ fn contains(data: &[u8], needle: &[u8]) -> bool {
 
 fn names_ai_source(data: &[u8]) -> bool {
     AI_SOURCES.iter().any(|source| contains(data, source))
+}
+
+/// XMP can be split in a JPEG and compressed in a PNG; records undo both.
+fn names_ai_source_in_xmp(bytes: &[u8], format: Format, parts: &[Part]) -> bool {
+    let xmp: Vec<Part> = parts
+        .iter()
+        .filter(|p| p.kind == PartKind::Xmp)
+        .cloned()
+        .collect();
+    records(bytes, format, &xmp)
+        .iter()
+        .any(|r| r.data.as_deref().is_some_and(names_ai_source))
 }
 
 /// Finds CBOR `"description": "..."` pairs without decoding the whole manifest.

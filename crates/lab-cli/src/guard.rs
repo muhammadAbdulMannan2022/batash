@@ -11,12 +11,15 @@ use std::{
 use anyhow::{Context, Result, ensure};
 use batash_metrics::sha256_hex;
 use batash_transforms::{
-    Format, Part, PartKind, ScanError, StripError, decode, exif_summary, joined, origin_claims,
-    scan, strip_where, write_new,
+    Format, HiddenKind, PartKind, Record, ScanError, StripError, decode, exif_summary,
+    origin_claims, records, scan, strip_where, write_new,
 };
 use serde::{Deserialize, Serialize};
 
-use crate::gate::{Gate, Stopped};
+use crate::{
+    files::{Name, check_name},
+    gate::{Gate, Stopped},
+};
 
 const DEFAULT_POLICY: &str = include_str!("../default-policy.toml");
 
@@ -287,11 +290,12 @@ fn explain(error: &anyhow::Error) -> (Verdict, Vec<String>) {
         )
     };
     match error.downcast_ref::<ScanError>() {
-        Some(ScanError::UnsupportedFormat) => {
-            return (
-                Verdict::Block,
-                vec!["it is not a JPEG, PNG or WebP picture".to_owned()],
-            );
+        Some(ScanError::UnsupportedFormat(what)) => {
+            let mut reason = "it is not a JPEG, PNG or WebP picture".to_owned();
+            if let Some(what) = what {
+                reason += &format!("; it looks like {what}");
+            }
+            return (Verdict::Block, vec![reason]);
         }
         Some(other) => return damaged(other.to_string()),
         None => {}
@@ -321,21 +325,29 @@ fn check(source: &[u8], policy: &Policy, decision: &mut Decision) -> Result<Opti
             .push("it is labelled as AI-generated".to_owned());
     }
 
-    // Records that may be split over several parts are judged as a whole, so
-    // that all their parts share one fate.
-    let whole = [PartKind::Xmp, PartKind::C2pa, PartKind::Jumbf]
-        .map(|kind| (kind, joined(source, format, &parts, kind)));
-    let mut actions: Vec<Action> = Vec::with_capacity(parts.len());
-    for part in &parts {
-        let data = match whole.iter().find(|(kind, _)| *kind == part.kind) {
-            Some((_, data)) => data,
-            None => &source[part.payload.clone()],
-        };
-        let (action, reason) = judge(part, data, policy);
+    match check_name(Path::new(&decision.path), format) {
+        Name::Fine => {}
+        Name::OtherPicture => decision.notes.push(format!(
+            "the name does not fit: this is really a {} file",
+            format!("{format:?}").to_uppercase()
+        )),
+        // Saved as "x.php", even a real picture could be run by a web server.
+        Name::NotAPicture => decision
+            .reasons
+            .push("its name does not end like a picture".to_owned()),
+    }
+
+    // Each record is judged once and as a whole, so that all its parts share
+    // one fate.
+    let mut actions = vec![Action::Allow; parts.len()];
+    for record in records(source, format, &parts) {
+        let (action, reason) = judge(&record, policy);
         if action == Action::Block && !decision.reasons.contains(&reason) {
             decision.reasons.push(reason);
         }
-        actions.push(action);
+        for part in record.parts {
+            actions[part] = action;
+        }
     }
     if !decision.reasons.is_empty() {
         decision.verdict = Verdict::Block;
@@ -388,39 +400,66 @@ fn check(source: &[u8], policy: &Policy, decision: &mut Decision) -> Result<Opti
     }))
 }
 
-/// The strictest rule that applies to one part of the file, and its reason.
-fn judge(part: &Part, data: &[u8], policy: &Policy) -> (Action, String) {
-    if !part.kind.is_metadata() {
-        return (Action::Allow, String::new());
-    }
-    if part.kind == PartKind::Trailing {
-        let reason = format!("{} bytes are attached after the picture", data.len());
+/// The strictest rule that applies to one record, and its reason.
+fn judge(record: &Record, policy: &Policy) -> (Action, String) {
+    let hidden = record
+        .hidden()
+        .into_iter()
+        .find(|h| h.kind != HiddenKind::Odd);
+    if record.kind == PartKind::Trailing {
+        let length = record.data.as_deref().map_or(0, <[u8]>::len);
+        let what = hidden.map_or(String::new(), |h| format!(", including {}", h.what));
+        let reason = format!("{length} bytes are attached after the picture{what}");
         return (policy.hidden_files, reason);
     }
-    let general = (
-        policy.other_metadata,
-        format!("it contains metadata: {}", part.kind),
-    );
-    match location(part.kind, data) {
-        Some(reason) if policy.location >= general.0 => (policy.location, reason.to_owned()),
-        _ => general,
+    if !record.kind.is_metadata() {
+        return match hidden {
+            Some(hidden) if policy.hidden_files != Action::Allow => (
+                Action::Block,
+                format!("there is {hidden}, which cannot be removed"),
+            ),
+            _ => (Action::Allow, String::new()),
+        };
     }
+    let mut strictest = (
+        policy.other_metadata,
+        format!("it contains metadata: {}", record.kind),
+    );
+    // On a tie the more specific reason wins.
+    if let Some(reason) = location(record)
+        && policy.location >= strictest.0
+    {
+        strictest = (policy.location, reason.to_owned());
+    }
+    if let Some(hidden) = hidden
+        && policy.hidden_files >= strictest.0
+    {
+        strictest = (policy.hidden_files, format!("there is {hidden}"));
+    }
+    strictest
 }
 
-/// Why a block of metadata must be treated as containing a location, if it must.
-fn location(kind: PartKind, data: &[u8]) -> Option<&'static str> {
+/// Why a record must be treated as containing a location, if it must.
+fn location(record: &Record) -> Option<&'static str> {
     const FOUND: &str = "it contains a GPS location";
-    if kind == PartKind::Exif {
+    let Some(data) = record.data.as_deref() else {
+        return Some("it has compressed text that cannot be read, so it may contain a location");
+    };
+    if record.kind == PartKind::Exif {
         match exif_summary(data) {
             Some(summary) if summary.has_gps => return Some(FOUND),
             Some(_) => {}
             None => return Some("its EXIF cannot be read, so it may contain a location"),
         }
     }
+    // Some programs store whole EXIF blocks as numbers in PNG text.
+    if record.kind == PartKind::Text && data.starts_with(b"Raw profile type ") {
+        return Some("it has a copied metadata block, which may contain a location");
+    }
     // XMP and origin records spell the field names out.
-    [b"GPSLatitude".as_slice(), b"GPSLongitude"]
+    ["gpslatitude", "gpslongitude"]
         .iter()
-        .any(|name| data.windows(name.len()).any(|w| w == *name))
+        .any(|name| record.mentions(name))
         .then_some(FOUND)
 }
 

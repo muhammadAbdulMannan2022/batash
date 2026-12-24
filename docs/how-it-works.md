@@ -135,7 +135,7 @@ This holds for the same program on the same computer. A different processor may 
 | Folder | Start reading at |
 |---|---|
 | [crates/lab-cli](../crates/lab-cli) | [sweep.rs](../crates/lab-cli/src/sweep.rs) for the full process, [pareto.rs](../crates/lab-cli/src/pareto.rs) for the summary, [quick.rs](../crates/lab-cli/src/quick.rs) for the short form |
-| [crates/transforms](../crates/transforms) | [container.rs](../crates/transforms/src/container.rs) for metadata, [origin.rs](../crates/transforms/src/origin.rs) for AI labels, [transform.rs](../crates/transforms/src/transform.rs) for the changes |
+| [crates/transforms](../crates/transforms) | [container.rs](../crates/transforms/src/container.rs) for metadata, [origin.rs](../crates/transforms/src/origin.rs) for AI labels, [hidden.rs](../crates/transforms/src/hidden.rs) for hidden files and scripts, [transform.rs](../crates/transforms/src/transform.rs) for the changes |
 | [crates/watermark](../crates/watermark) | [lib.rs](../crates/watermark/src/lib.rs) for the whole watermark |
 | [crates/metrics](../crates/metrics) | [quality.rs](../crates/metrics/src/quality.rs) for PSNR and SSIM |
 

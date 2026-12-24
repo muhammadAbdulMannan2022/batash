@@ -331,3 +331,48 @@ fn a_location_split_over_two_jpeg_segments_is_found() {
     // Both halves are gone, not just one.
     assert_eq!(fs::read(dir.path().join("out/split.jpg")).unwrap(), jpeg);
 }
+
+#[test]
+fn hidden_files_and_scripts_follow_their_own_rule() {
+    let dir = folder();
+    let input = dir.path().join("in");
+    let png = fs::read(input.join("plain.png")).unwrap();
+    let insert = |chunk: &[u8]| [&png[..33], chunk, &png[33..]].concat();
+    let save = |name: &str, bytes: &[u8]| fs::write(input.join(name), bytes).unwrap();
+    save("script.png", &insert(&chunk(b"tEXt", b"Comment\0<?php x")));
+    save("stuck.png", &insert(&chunk(b"sPLT", b"<?php x")));
+    save("packed.png", &insert(&chunk(b"zTXt", b"a\0\0rubbish")));
+    save("shell.php", &png);
+    save("photo.jpg", &png);
+    save("upload", &png);
+    save("really.png", b"PK\x03\x04");
+
+    for (mode, expected) in [
+        ("block", ["block", "block", "block"]),
+        ("clean", ["clean", "block", "clean"]),
+        ("allow", ["pass", "pass", "pass"]),
+    ] {
+        let policy = with(&[
+            (
+                "hidden_files = \"block\"",
+                &format!("hidden_files = \"{mode}\""),
+            ),
+            ("other_metadata = \"clean\"", "other_metadata = \"allow\""),
+            ("location = \"clean\"", "location = \"allow\""),
+        ]);
+        let (_, rows) = check(dir.path(), mode, &policy);
+        for (name, expected) in ["script.png", "stuck.png", "packed.png"]
+            .iter()
+            .zip(expected)
+        {
+            assert_eq!(verdict(&rows, name), expected, "{name}, {mode}");
+        }
+        assert_eq!(verdict(&rows, "shell.php"), "block");
+        assert_eq!(verdict(&rows, "upload"), "pass");
+        assert_eq!(verdict(&rows, "photo.jpg"), "pass");
+        let note = row(&rows, "photo.jpg")["notes"][0].as_str().unwrap();
+        assert!(note.contains("really a PNG"), "{note}");
+        let reason = row(&rows, "really.png")["reasons"][0].as_str().unwrap();
+        assert!(reason.contains("a ZIP archive"), "{reason}");
+    }
+}

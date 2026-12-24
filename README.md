@@ -40,7 +40,7 @@ batash -mark 42 -t jpeg:60 -find 42 a.png  # hide a mark, attack it, look for it
 
 | Flag | What it does |
 |---|---|
-| `-d` | Detect metadata, GPS location, AI labels and declared watermarks |
+| `-d` | Detect metadata, GPS location, AI labels, declared watermarks, and hidden files or scripts |
 | `-rm` | Remove metadata. Pixels stay identical |
 | `-t CHANGE` | Change the picture: `jpeg:75`, `webp:75`, `blur:1`, `resize:0.5`, `crop:0.1`, `rgb-jitter:4`, `alpha-noise:0.05`, `edge-noise:0.2`. Repeat it to combine changes |
 | `-mark KEY` | Hide Batash's open test watermark, using a number as the key |
@@ -69,6 +69,8 @@ To write your own rules, start from [default-policy.toml](crates/lab-cli/default
 
 ## Good to know
 
+- **It works offline.** Batash has no networking code. You need the internet only to install it.
+- **"Nothing found" does not mean "safe".** Batash recognises common hidden files and scripts, not every trick.
 - **Oversized pictures are stopped, not opened.** A tiny file can claim to be a gigantic picture and freeze a computer. Batash shows the problem and asks what to do. In scripts it stops, unless you add `-force`.
 - **`-rm` removes metadata, not watermarks in the pixels.** If a file says it carries one, such as Google's SynthID, Batash tells you that it is still there.
 - **An AI label is a claim made by the file.** Batash reads it but does not check its signature. A picture without a label can still be AI-made.

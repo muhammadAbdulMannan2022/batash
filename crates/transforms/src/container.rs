@@ -8,6 +8,8 @@ use std::{collections::HashMap, fmt, ops::Range};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::hidden::identify;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Format {
@@ -79,8 +81,9 @@ pub struct Part {
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum ScanError {
-    #[error("not a JPEG, PNG or WebP file")]
-    UnsupportedFormat,
+    /// Holds what the file looks like instead, if that is known.
+    #[error("not a JPEG, PNG or WebP file{}", .0.map(|w| format!("; it looks like {w}")).unwrap_or_default())]
+    UnsupportedFormat(Option<&'static str>),
     #[error("the file has more than {0} parts")]
     TooManyParts(usize),
     #[error("malformed {format:?} file at byte {offset}: {reason}")]
@@ -107,8 +110,18 @@ pub fn scan_up_to(bytes: &[u8], limit: usize) -> Result<(Format, Vec<Part>), Sca
     } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
         Ok((Format::Webp, scan_webp(bytes, limit)?))
     } else {
-        Err(ScanError::UnsupportedFormat)
+        Err(ScanError::UnsupportedFormat(identify(bytes)))
     }
+}
+
+/// Chunk names can come from strangers, and four bytes are enough to clear a
+/// terminal, so control characters are replaced.
+fn chunk_label(name: &[u8]) -> String {
+    String::from_utf8_lossy(name)
+        .trim_end_matches(' ')
+        .chars()
+        .map(|c| if c.is_control() { '?' } else { c })
+        .collect()
 }
 
 fn push_trailing(parts: &mut Vec<Part>, from: usize, len: usize) {
@@ -287,7 +300,7 @@ fn scan_png(b: &[u8], limit: usize) -> Result<Vec<Part>, ScanError> {
         };
         parts.push(Part {
             kind,
-            label: String::from_utf8_lossy(name).into_owned(),
+            label: chunk_label(name),
             range: pos..end,
             payload,
         });
@@ -346,7 +359,7 @@ fn scan_webp(b: &[u8], limit: usize) -> Result<Vec<Part>, ScanError> {
         };
         parts.push(Part {
             kind,
-            label: String::from_utf8_lossy(name).trim_end().to_owned(),
+            label: chunk_label(name),
             range: pos..end,
             payload,
         });

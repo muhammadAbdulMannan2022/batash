@@ -32,7 +32,7 @@ Work from top to bottom. Each step builds on the ones above it.
 **Stage 1: the gate**
 - [x] 1. Safe limits
 - [x] 2. `guard` and its rules
-- [ ] 3. Hidden data finder
+- [x] 3. Hidden data finder
 - [ ] 4. Fuzz testing
 - [ ] 5. Safe rebuild
 
@@ -139,25 +139,34 @@ ai_label = "allow"        # block or allow
 - **Links are blocked:** a link inside an upload folder could point at any file on the computer.
 - **Output folder:** it cannot be inside an input folder.
 - **Known limits:**
-  - A location inside *compressed* PNG text is not recognised as a location. The `other_metadata` rule still covers that text.
   - Cleaning EXIF can remove the instruction to rotate a photo. The result says so.
   - `PASS` means that no rule was broken. It does not mean that the file is safe.
 
 ### 3. Hidden data finder
 
-A file can be a normal picture and something else at the same time. This is called a polyglot.
+**Done.** A file can be a normal picture and something else at the same time. This is called a polyglot. `-d`, `inspect` and `guard` now look for these:
 
-| Look for | Example |
+| Looks for | Example |
 |---|---|
-| Wrong name | `photo.jpg` that is really a program |
-| Attached data | A ZIP, PDF or program after the end of the picture |
-| Files inside metadata | A script stored in a comment or EXIF field |
-| Suspicious text | `<script`, `<?php`, `powershell` in text fields |
-| Odd structure | Unknown parts, very large metadata, two end markers |
+| Wrong name | `photo.jpg` that is really a program, or a picture named `shell.php` |
+| Attached files | A ZIP, PDF, program or video after the end of the picture |
+| Files inside metadata | A program stored in an unknown part |
+| Suspicious text | `<script`, `<?php`, `powershell`, also as UTF-16 and inside compressed PNG text |
+| Odd structure | Unknown parts, metadata over 1 MB, a second end marker |
 
-- **Already there:** Batash labels every byte of a file, including unknown parts and trailing data.
-- **Watch out:** short signatures such as `MZ` appear by chance in compressed pixels. Search metadata and trailing data, not the pixel data, and check more than two bytes.
-- **Done when:** every example above is found, and none is reported in the 24 Kodak photos.
+In `guard`:
+
+- **`hidden_files` covers what is hidden:** attached data, files and scripts inside metadata, and compressed text that cannot be read. If something sits in a part that the picture needs, `clean` cannot remove it, so the picture is blocked.
+- **Names:** a picture whose name ends like something else, such as `.php`, is always blocked. A PNG named `.jpg` only gets a note.
+- **Odd structure** is shown by `-d` and `inspect` only.
+
+Known limits:
+
+- It knows common file types and typical words. A disguised or encrypted file is reported only as unknown data, and only where the picture should have none.
+- In the compressed pixels it searches only for `<script` and `<?php`, because short signatures appear there by chance.
+- An ordinary comment that mentions PowerShell is reported too.
+
+It reported nothing on the 24 Kodak photos and our two AI pictures.
 
 ### 4. Fuzz testing
 

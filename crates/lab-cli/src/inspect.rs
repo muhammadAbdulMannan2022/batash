@@ -1,12 +1,14 @@
-use std::{fs, io::Cursor, path::Path};
+use std::path::Path;
 
 use anyhow::{Context, Result};
 use batash_metrics::{Plane, SpectralSummary, sha256_hex, spectral_summary};
 use batash_transforms::{
     ExifSummary, Format, OriginClaims, PartKind, exif_summary, origin_claims, scan,
 };
-use image::{ImageDecoder, ImageReader};
+use image::DynamicImage;
 use serde::Serialize;
+
+use crate::gate::Gate;
 
 #[derive(Serialize)]
 pub struct Report {
@@ -36,8 +38,10 @@ pub struct Embedded {
     pub bytes: usize,
 }
 
-pub fn run(path: &Path, json: bool) -> Result<()> {
-    let report = inspect(path).with_context(|| format!("cannot inspect {}", path.display()))?;
+pub fn run(path: &Path, json: bool, gate: &Gate) -> Result<()> {
+    let bytes = gate.read(path)?;
+    let report =
+        inspect(path, &bytes).with_context(|| format!("cannot inspect {}", path.display()))?;
     if json {
         println!("{}", serde_json::to_string(&report)?);
     } else {
@@ -51,15 +55,11 @@ pub fn origin(bytes: &[u8]) -> Result<OriginClaims> {
     Ok(origin_claims(bytes, format, &parts))
 }
 
-pub fn inspect(path: &Path) -> Result<Report> {
-    let bytes = fs::read(path)?;
-    let (format, parts) = scan(&bytes)?;
+pub fn inspect(path: &Path, bytes: &[u8]) -> Result<Report> {
+    let (format, parts) = scan(bytes)?;
 
-    let decoder = ImageReader::new(Cursor::new(&bytes))
-        .with_guessed_format()?
-        .into_decoder()?;
-    let color = decoder.color_type();
-    let image = image::DynamicImage::from_decoder(decoder)?;
+    let image: DynamicImage = batash_transforms::decode(bytes)?;
+    let color = image.color();
     let (width, height) = (image.width(), image.height());
 
     Ok(Report {
@@ -70,9 +70,9 @@ pub fn inspect(path: &Path) -> Result<Report> {
         color_type: format!("{color:?}"),
         has_alpha: color.has_alpha(),
         byte_size: bytes.len(),
-        sha256: sha256_hex(&bytes),
+        sha256: sha256_hex(bytes),
         has_metadata: parts.iter().any(|p| p.kind.is_metadata()),
-        origin: origin_claims(&bytes, format, &parts),
+        origin: origin_claims(bytes, format, &parts),
         exif: parts
             .iter()
             .filter(|p| p.kind == PartKind::Exif)

@@ -81,6 +81,8 @@ pub struct Part {
 pub enum ScanError {
     #[error("not a JPEG, PNG or WebP file")]
     UnsupportedFormat,
+    #[error("the file has more than {0} parts")]
+    TooManyParts(usize),
     #[error("malformed {format:?} file at byte {offset}: {reason}")]
     Malformed {
         format: Format,
@@ -92,12 +94,18 @@ pub enum ScanError {
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 pub fn scan(bytes: &[u8]) -> Result<(Format, Vec<Part>), ScanError> {
+    scan_up_to(bytes, usize::MAX)
+}
+
+/// Like [`scan`], but gives up once a file has more than `limit` parts. A small
+/// file can hold millions of empty ones, and describing them all takes memory.
+pub fn scan_up_to(bytes: &[u8], limit: usize) -> Result<(Format, Vec<Part>), ScanError> {
     if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
-        Ok((Format::Jpeg, scan_jpeg(bytes)?))
+        Ok((Format::Jpeg, scan_jpeg(bytes, limit)?))
     } else if bytes.starts_with(PNG_SIGNATURE) {
-        Ok((Format::Png, scan_png(bytes)?))
+        Ok((Format::Png, scan_png(bytes, limit)?))
     } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
-        Ok((Format::Webp, scan_webp(bytes)?))
+        Ok((Format::Webp, scan_webp(bytes, limit)?))
     } else {
         Err(ScanError::UnsupportedFormat)
     }
@@ -127,7 +135,7 @@ fn jumbf_kind(jumbf: &[u8]) -> PartKind {
     }
 }
 
-fn scan_jpeg(b: &[u8]) -> Result<Vec<Part>, ScanError> {
+fn scan_jpeg(b: &[u8], limit: usize) -> Result<Vec<Part>, ScanError> {
     let bad = |offset, reason| ScanError::Malformed {
         format: Format::Jpeg,
         offset,
@@ -147,6 +155,9 @@ fn scan_jpeg(b: &[u8]) -> Result<Vec<Part>, ScanError> {
     let mut pos = 2;
 
     while pos < b.len() {
+        if parts.len() >= limit {
+            return Err(ScanError::TooManyParts(limit));
+        }
         let start = pos;
         if b[pos] != 0xff {
             return Err(bad(pos, "expected a marker"));
@@ -228,7 +239,7 @@ fn scan_jpeg(b: &[u8]) -> Result<Vec<Part>, ScanError> {
     Ok(parts)
 }
 
-fn scan_png(b: &[u8]) -> Result<Vec<Part>, ScanError> {
+fn scan_png(b: &[u8], limit: usize) -> Result<Vec<Part>, ScanError> {
     let bad = |offset, reason| ScanError::Malformed {
         format: Format::Png,
         offset,
@@ -243,6 +254,9 @@ fn scan_png(b: &[u8]) -> Result<Vec<Part>, ScanError> {
     let mut pos = 8;
 
     while pos < b.len() {
+        if parts.len() >= limit {
+            return Err(ScanError::TooManyParts(limit));
+        }
         let header = b
             .get(pos..pos + 8)
             .ok_or_else(|| bad(pos, "truncated chunk header"))?;
@@ -286,7 +300,7 @@ fn scan_png(b: &[u8]) -> Result<Vec<Part>, ScanError> {
     Err(bad(pos, "missing IEND chunk"))
 }
 
-fn scan_webp(b: &[u8]) -> Result<Vec<Part>, ScanError> {
+fn scan_webp(b: &[u8], limit: usize) -> Result<Vec<Part>, ScanError> {
     let bad = |offset, reason| ScanError::Malformed {
         format: Format::Webp,
         offset,
@@ -307,6 +321,9 @@ fn scan_webp(b: &[u8]) -> Result<Vec<Part>, ScanError> {
     let mut pos = 12;
 
     while pos < body_end {
+        if parts.len() >= limit {
+            return Err(ScanError::TooManyParts(limit));
+        }
         if pos + 8 > body_end {
             return Err(bad(pos, "truncated chunk header"));
         }

@@ -3,10 +3,10 @@ use std::path::Path;
 use anyhow::Result;
 use batash_metrics::Quality;
 
-use crate::files::open;
+use crate::gate::Gate;
 
-pub fn run(reference: &Path, image: &Path, json: bool) -> Result<()> {
-    let q = batash_metrics::compare(&open(reference)?, &open(image)?)?;
+pub fn run(reference: &Path, image: &Path, json: bool, gate: &Gate) -> Result<()> {
+    let q = batash_metrics::compare(&gate.open(reference)?, &gate.open(image)?)?;
     if json {
         println!("{}", serde_json::to_string(&q)?);
     } else {

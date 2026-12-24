@@ -3,10 +3,9 @@ use std::{
     path::Path,
 };
 
-use image::ImageReader;
 use thiserror::Error;
 
-use crate::{Format, Part, PartKind, ScanError, exif_summary, scan};
+use crate::{Format, Part, PartKind, ScanError, decode, exif_summary, scan};
 
 #[derive(Debug, Error)]
 pub enum StripError {
@@ -30,7 +29,8 @@ pub struct StripOutcome {
 /// Removes metadata by copying every other byte range unchanged.
 ///
 /// Pixels are not re-encoded and the colour profile is kept. The result is
-/// checked before it is returned; see [`verify`].
+/// checked before it is returned; see [`verify`]. That decodes the picture, so
+/// check the dimensions first when the file comes from a stranger.
 pub fn strip_bytes(source: &[u8]) -> Result<StripOutcome, StripError> {
     let (format, parts) = scan(source)?;
     let mut bytes = Vec::with_capacity(source.len());
@@ -95,12 +95,6 @@ fn verify(source: &[u8], stripped: &[u8]) -> Result<(), StripError> {
         }
     }
 
-    let decode = |bytes| -> Result<_, StripError> {
-        Ok(ImageReader::new(Cursor::new(bytes))
-            .with_guessed_format()
-            .map_err(image::ImageError::IoError)?
-            .decode()?)
-    };
     if decode(source)? != decode(stripped)? {
         return fail("decoded pixels changed".into());
     }

@@ -49,11 +49,14 @@ batash -mark 42 -t jpeg:60 -find 42 a.png  # hide a mark, attack it, look for it
 | `-q N` | JPEG or WebP quality, 1 to 100 |
 | `-seed N` | Repeat the same random noise |
 | `-json` | Print what `-d` finds as JSON, for scripts |
+| `-max-mb N`, `-max-mp N` | Stop at files over N megabytes (50) or pictures over N megapixels (100) |
+| `-force` | Continue past the size limits without asking. It never overwrites files |
 
 JPEG, PNG and WebP are supported. **Your originals are never changed, and existing files are never overwritten.**
 
 ## Good to know
 
+- **Oversized pictures are stopped, not opened.** A tiny file can claim to be a gigantic picture and freeze a computer. Batash shows the problem and asks what to do. In scripts it stops, unless you add `-force`.
 - **`-rm` removes metadata, not watermarks in the pixels.** If a file says it carries one, such as Google's SynthID, Batash tells you that it is still there.
 - **An AI label is a claim made by the file.** Batash reads it but does not check its signature. A picture without a label can still be AI-made.
 - **`-mark` is for experiments, not protection.** Its method is public.

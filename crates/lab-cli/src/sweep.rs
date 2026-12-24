@@ -12,7 +12,7 @@ use image::{DynamicImage, ImageFormat};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::{files, watermark::check_strength};
+use crate::{files, gate::Gate, watermark::check_strength};
 
 const DEFAULT_CONFIG: &str = include_str!("../default-sweep.toml");
 
@@ -97,7 +97,13 @@ struct Subject {
     score: f64,
 }
 
-pub fn run(paths: &[PathBuf], config: Option<&Path>, out: &Path, jobs: usize) -> Result<()> {
+pub fn run(
+    paths: &[PathBuf],
+    config: Option<&Path>,
+    out: &Path,
+    jobs: usize,
+    gate: &Gate,
+) -> Result<()> {
     let config = load_config(config)?;
     let paths = files::expand(paths)?;
     ensure!(!paths.is_empty(), "no images found");
@@ -115,7 +121,7 @@ pub fn run(paths: &[PathBuf], config: Option<&Path>, out: &Path, jobs: usize) ->
     let mut skipped = 0;
     for (i, path) in paths.iter().enumerate() {
         eprintln!("[{}/{}] {}", i + 1, paths.len(), path.display());
-        let subject = match prepare(path, &config) {
+        let subject = match prepare(path, &config, gate) {
             Ok(subject) => subject,
             Err(error) => {
                 eprintln!("  skipped: {error:#}");
@@ -179,11 +185,11 @@ fn load_config(path: Option<&Path>) -> Result<Config> {
 }
 
 /// Strips metadata, embeds the watermark and checks that it can be found.
-fn prepare(path: &Path, config: &Config) -> Result<Subject> {
-    let source = fs::read(path)?;
+fn prepare(path: &Path, config: &Config, gate: &Gate) -> Result<Subject> {
+    let source = gate.read(path)?;
     let clean = strip_bytes(&source)?.bytes;
     let marked = batash_watermark::embed(
-        &image::load_from_memory(&clean)?,
+        &batash_transforms::decode(&clean)?,
         config.key,
         config.strength,
     );

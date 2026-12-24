@@ -30,7 +30,7 @@ A company should be able to put Batash between the outside world and its systems
 Work from top to bottom. Each step builds on the ones above it.
 
 **Stage 1: the gate**
-- [ ] 1. Safe limits
+- [x] 1. Safe limits
 - [ ] 2. `guard` and its rules
 - [ ] 3. Hidden data finder
 - [ ] 4. Fuzz testing
@@ -81,13 +81,22 @@ Work from top to bottom. Each step builds on the ones above it.
 
 ## Stage 1: the gate
 
-### 1. Safe limits
+### 1. Safe limits (done)
 
 A tiny file can claim to be 60,000 × 60,000 pixels and use up all memory. This is called a decompression bomb.
 
-- **Build:** limits on file size, width, height, total pixels, metadata size and number of parts. Check them *before* reading or decoding everything.
-- **Watch out:** today Batash reads whole files into memory first. The size check has to come before that.
-- **Done when:** a bomb file is refused quickly, using little memory.
+| Limit | Default | Checked | Change it with |
+|---|---|---|---|
+| File size | 50 MB | Before reading | `-max-mb` |
+| Picture size | 100 megapixels | Before decoding | `-max-mp` |
+| Data besides the picture | 20 MB | Before decoding | `-force` only |
+| Separate parts in the file | 10,000 | While scanning | `-force` only |
+
+- **The user decides.** Batash shows the problem and stops. At a terminal it asks whether to continue, and pressing Enter means no. In a script it stops straight away, unless `-force` is given.
+- **`-force` is only about size.** It never allows overwriting.
+- **One entrance.** Every command that opens a picture goes through [gate.rs](../crates/lab-cli/src/gate.rs). New commands must use it too.
+- **Tested:** a test bomb is refused by every picture command. In a manual check, that took 11 MB of memory.
+- **Still open:** there is no time limit yet. That comes with the sandbox (step 20).
 
 ### 2. `guard` and its rules
 

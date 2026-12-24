@@ -10,12 +10,16 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use batash_metrics::{Plane, compare};
-use batash_transforms::{Format, PartKind, QualityReference, Transform, scan, strip_bytes};
+use batash_transforms::{Format, PartKind, QualityReference, Transform, decode, scan, strip_bytes};
 use batash_watermark::{DEFAULT_STRENGTH, DEFAULT_THRESHOLD, Detector};
 use clap::Parser;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
 
-use crate::{files, inspect};
+use crate::{
+    files,
+    gate::{Gate, Limits},
+    inspect,
+};
 
 pub const HELP: &str = "\
 Quick use:
@@ -36,6 +40,9 @@ Quick use:
   -q N          quality for JPEG and WebP output, 1 to 100 [90]
   -seed N       seed for random changes [1]
   -json         print what -d finds as JSON
+  -max-mb N     stop at files over N megabytes [50]
+  -max-mp N     stop at pictures over N megapixels [100]
+  -force        continue past those two limits without asking
 
 Originals are never changed and existing files are never overwritten.";
 
@@ -62,6 +69,8 @@ struct Quick {
     seed: u64,
     #[arg(long, conflicts_with_all = ["remove", "mark", "transform", "find", "out"])]
     json: bool,
+    #[command(flatten)]
+    limits: Limits,
     paths: Vec<PathBuf>,
 }
 
@@ -79,7 +88,7 @@ pub fn matches(args: &[OsString], commands: &[&str]) -> bool {
 }
 
 /// Clap reads `-rm` as `-r -m`, so whole-word flags get their second dash here.
-fn with_long_flags(args: Vec<OsString>) -> Vec<OsString> {
+pub fn with_long_flags(args: Vec<OsString>) -> Vec<OsString> {
     args.into_iter()
         .map(|arg| match arg.to_str() {
             Some("-rm") => "--remove".into(),
@@ -89,13 +98,16 @@ fn with_long_flags(args: Vec<OsString>) -> Vec<OsString> {
             Some("-find") => "--find".into(),
             Some("-seed") => "--seed".into(),
             Some("-json") => "--json".into(),
+            Some("-force") => "--force".into(),
+            Some("-max-mb") => "--max-mb".into(),
+            Some("-max-mp") => "--max-mp".into(),
             _ => arg,
         })
         .collect()
 }
 
 pub fn run(args: Vec<OsString>) -> Result<()> {
-    let mut quick = Quick::parse_from(with_long_flags(args));
+    let mut quick = Quick::parse_from(args);
     let mut given = std::mem::take(&mut quick.input);
     given.append(&mut quick.paths);
     ensure!(
@@ -125,12 +137,13 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
     }
 
     let look = Look::new();
+    let gate = Gate::new(quick.limits);
     let mut failures = 0;
     for (i, input) in inputs.iter().enumerate() {
         if i > 0 && !quick.json {
             println!();
         }
-        if let Err(error) = process(input, &quick, into_folder, &look) {
+        if let Err(error) = process(input, &quick, into_folder, &look, &gate) {
             eprintln!("{} {}: {error:#}", look.bad("failed"), input.display());
             failures += 1;
         }
@@ -203,9 +216,10 @@ fn format_of(path: &Path) -> Result<Format> {
     }
 }
 
-fn process(input: &Path, quick: &Quick, into_folder: bool, look: &Look) -> Result<()> {
+fn process(input: &Path, quick: &Quick, into_folder: bool, look: &Look, gate: &Gate) -> Result<()> {
+    let source = gate.read(input)?;
     if quick.detect {
-        let report = inspect::inspect(input)?;
+        let report = inspect::inspect(input, &source)?;
         if quick.json {
             println!("{}", serde_json::to_string(&report)?);
             return Ok(());
@@ -214,12 +228,11 @@ fn process(input: &Path, quick: &Quick, into_folder: bool, look: &Look) -> Resul
     }
     if !quick.writes() {
         if let Some(key) = quick.find {
-            print_search(&files::open(input)?, key, input, look);
+            print_search(&decode(&source)?, key, input, look);
         }
         return Ok(());
     }
 
-    let source = fs::read(input)?;
     let (format, parts) = scan(&source)?;
     let out = quick.output_path(input, into_folder, format)?;
     let target = format_of(&out)?;
@@ -231,7 +244,7 @@ fn process(input: &Path, quick: &Quick, into_folder: bool, look: &Look) -> Resul
         if parts.iter().any(|p| p.kind == PartKind::Icc) {
             notes.push("the colour profile is not carried over, so colours may shift".to_owned());
         }
-        reencode(&source, quick, target)?
+        reencode(input, &source, quick, target, gate)?
     } else {
         ensure!(quick.remove, "nothing to do: add -rm, -t or -mark");
         let outcome = strip_bytes(&source)?;
@@ -275,20 +288,27 @@ fn process(input: &Path, quick: &Quick, into_folder: bool, look: &Look) -> Resul
         println!("  {} {note}", look.warn("note:"));
     }
     if let Some(key) = quick.find {
-        print_search(&image::load_from_memory(&bytes)?, key, &out, look);
+        print_search(&decode(&bytes)?, key, &out, look);
     }
     Ok(())
 }
 
 /// Applies the requested changes in order and encodes the result.
-fn reencode(source: &[u8], quick: &Quick, target: Format) -> Result<(Vec<u8>, Vec<String>)> {
+fn reencode(
+    input: &Path,
+    source: &[u8],
+    quick: &Quick,
+    target: Format,
+    gate: &Gate,
+) -> Result<(Vec<u8>, Vec<String>)> {
     let mut decoder = ImageReader::new(Cursor::new(source))
         .with_guessed_format()?
         .into_decoder()?;
     let orientation = decoder.orientation()?;
-    let mut original = DynamicImage::from_decoder(decoder)?;
+    let mut original = decode(source)?;
     // The new file has no EXIF, so the rotation has to be real.
     original.apply_orientation(orientation);
+    gate.check_result(input, &original, &quick.transform)?;
 
     let mut done = Vec::new();
     let mut image = original.clone();
@@ -329,7 +349,7 @@ fn reencode(source: &[u8], quick: &Quick, target: Format) -> Result<(Vec<u8>, Ve
         }
     };
 
-    let result = image::load_from_memory(&bytes)?;
+    let result = decode(&bytes)?;
     let geometric: Vec<_> = quick
         .transform
         .iter()

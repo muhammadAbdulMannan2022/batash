@@ -1,13 +1,21 @@
-use std::{fs, io::Cursor, path::Path};
+use std::{io::Cursor, path::Path};
 
 use anyhow::Result;
 use batash_transforms::{QualityReference, Transform};
 use image::ImageFormat;
 
-use crate::{compare::print_quality, files};
+use crate::{compare::print_quality, files, gate::Gate};
 
-pub fn run(path: &Path, transform: Transform, seed: Option<u64>, out_dir: &Path) -> Result<()> {
-    let original = files::open(path)?;
+pub fn run(
+    path: &Path,
+    transform: Transform,
+    seed: Option<u64>,
+    out_dir: &Path,
+    gate: &Gate,
+) -> Result<()> {
+    let source = gate.read(path)?;
+    let original = batash_transforms::decode(&source)?;
+    gate.check_result(path, &original, &[transform])?;
     let changed = transform.apply(&original, seed)?;
 
     let extension = match transform {
@@ -30,11 +38,7 @@ pub fn run(path: &Path, transform: Transform, seed: Option<u64>, out_dir: &Path)
     let out = files::write_artifact(path, out_dir, &tag, Some(extension.as_ref()), &bytes)?;
 
     println!("{} -> {}", path.display(), out.display());
-    println!(
-        "size             {} -> {} bytes",
-        fs::metadata(path)?.len(),
-        bytes.len()
-    );
+    println!("size             {} -> {} bytes", source.len(), bytes.len());
     let (a, b) = transform.align(&original, &changed.image);
     print_quality(&batash_metrics::compare(&a, &b)?);
     match transform.quality_reference() {

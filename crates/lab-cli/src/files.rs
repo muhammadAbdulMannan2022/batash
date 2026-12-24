@@ -4,16 +4,6 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use image::{DynamicImage, ImageReader};
-
-pub fn open(path: &Path) -> Result<DynamicImage> {
-    let context = || format!("cannot open {}", path.display());
-    ImageReader::open(path)
-        .and_then(ImageReader::with_guessed_format)
-        .with_context(context)?
-        .decode()
-        .with_context(context)
-}
 
 /// Writes `<out_dir>/<name of source>.<tag>.<extension>` without overwriting.
 pub fn write_artifact(

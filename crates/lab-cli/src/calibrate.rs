@@ -6,7 +6,7 @@ use batash_watermark::Detector;
 use rayon::prelude::*;
 use serde::Serialize;
 
-use crate::{files, watermark::check_strength};
+use crate::{files, gate::Gate, watermark::check_strength};
 
 pub struct Settings {
     pub key: u64,
@@ -51,7 +51,7 @@ struct ImageScores {
     null: Vec<f64>,
 }
 
-pub fn run(paths: &[PathBuf], settings: &Settings, json: bool) -> Result<()> {
+pub fn run(paths: &[PathBuf], settings: &Settings, json: bool, gate: &Gate) -> Result<()> {
     check_strength(settings.strength)?;
     let rate = settings.false_positive_rate;
     ensure!(rate > 0.0 && rate < 1.0, "--fpr must be between 0 and 1");
@@ -65,7 +65,7 @@ pub fn run(paths: &[PathBuf], settings: &Settings, json: bool) -> Result<()> {
     let images = paths
         .iter()
         .enumerate()
-        .map(|(i, path)| measure(path, i % 2 == 1, settings))
+        .map(|(i, path)| measure(path, i % 2 == 1, settings, gate))
         .collect::<Result<Vec<_>>>()?;
 
     let mut fit: Vec<f64> = nulls(&images, false).collect();
@@ -110,8 +110,8 @@ fn nulls(images: &[ImageScores], held_out: bool) -> impl Iterator<Item = f64> {
         .flat_map(|i| i.null.iter().copied())
 }
 
-fn measure(path: &Path, held_out: bool, settings: &Settings) -> Result<ImageScores> {
-    let image = files::open(path)?;
+fn measure(path: &Path, held_out: bool, settings: &Settings, gate: &Gate) -> Result<ImageScores> {
+    let image = gate.open(path)?;
     let marked = batash_watermark::embed(&image, settings.key, settings.strength);
     let quality = compare(&image, &marked)?;
     let clean = Detector::new(&Plane::luma(&image));

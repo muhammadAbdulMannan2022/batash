@@ -3,10 +3,10 @@
 //! Everything works on 8-bit pixels. Transparent images keep their alpha
 //! channel unless the output format has none.
 
-use std::{borrow::Cow, fmt, io::Cursor, str::FromStr};
+use std::{borrow::Cow, fmt, str::FromStr};
 
 use image::{
-    DynamicImage, GenericImageView, ImageReader, Rgb, RgbImage, Rgba, Rgba32FImage,
+    DynamicImage, GenericImageView, Rgb, RgbImage, Rgba, Rgba32FImage,
     imageops::{self, FilterType},
 };
 use rand_chacha::{
@@ -124,6 +124,21 @@ impl Transform {
         }
     }
 
+    /// The size of the result for an image of this size.
+    pub fn output_size(self, width: u32, height: u32) -> (u32, u32) {
+        match self {
+            Self::Resize(scale) => {
+                let side = |v: u32| ((f64::from(v) * scale).round() as u32).max(1);
+                (side(width), side(height))
+            }
+            Self::Crop(fraction) => {
+                let (_, _, w, h) = crop_region(width, height, fraction);
+                (w, h)
+            }
+            _ => (width, height),
+        }
+    }
+
     fn check(self) -> Result<(), TransformError> {
         let (valid, expected) = match self {
             Self::RgbJitter(n) => (n >= 1, "1 to 255"),
@@ -179,9 +194,9 @@ impl Transform {
             Self::Blur(sigma) => {
                 premultiplied(image, |pixels| imageops::blur(pixels, sigma as f32))
             }
-            Self::Resize(scale) => {
-                let side = |v: u32| ((f64::from(v) * scale).round() as u32).max(1);
-                resize(image, side(width), side(height))
+            Self::Resize(_) => {
+                let (w, h) = self.output_size(width, height);
+                resize(image, w, h)
             }
             Self::Crop(fraction) => {
                 let (x, y, w, h) = crop_region(width, height, fraction);
@@ -456,10 +471,7 @@ fn encode_webp(image: &DynamicImage, quality: u8) -> Result<Vec<u8>, TransformEr
 }
 
 fn decoded(encoded: Vec<u8>) -> Result<Transformed, TransformError> {
-    let image = ImageReader::new(Cursor::new(&encoded))
-        .with_guessed_format()
-        .map_err(image::ImageError::IoError)?
-        .decode()?;
+    let image = crate::decode(&encoded)?;
     Ok(Transformed {
         image,
         encoded: Some(encoded),

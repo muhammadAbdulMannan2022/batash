@@ -8,6 +8,7 @@ use clap::{CommandFactory, Parser, Subcommand};
 mod calibrate;
 mod compare;
 mod files;
+mod gate;
 mod inspect;
 mod pareto;
 mod quick;
@@ -20,6 +21,8 @@ mod watermark;
 #[derive(Parser)]
 #[command(name = "batash", version, after_help = quick::HELP)]
 struct Cli {
+    #[command(flatten)]
+    limits: gate::Limits,
     #[command(subcommand)]
     command: Command,
 }
@@ -138,7 +141,7 @@ enum Command {
 }
 
 fn main() -> Result<()> {
-    let args: Vec<_> = std::env::args_os().collect();
+    let args = quick::with_long_flags(std::env::args_os().collect());
     let command = Cli::command();
     let names: Vec<&str> = command.get_subcommands().map(|c| c.get_name()).collect();
     if args.len() == 1 {
@@ -148,42 +151,44 @@ fn main() -> Result<()> {
     if quick::matches(&args, &names) {
         return quick::run(args);
     }
-    match Cli::parse().command {
-        Command::Inspect { images, json } => {
-            images.iter().try_for_each(|path| inspect::run(path, json))
-        }
+    let cli = Cli::parse_from(args);
+    let gate = &gate::Gate::new(cli.limits);
+    match cli.command {
+        Command::Inspect { images, json } => images
+            .iter()
+            .try_for_each(|path| inspect::run(path, json, gate)),
         Command::Compare {
             reference,
             image,
             json,
-        } => compare::run(&reference, &image, json),
+        } => compare::run(&reference, &image, json, gate),
         Command::Strip { images, out_dir } => images
             .iter()
-            .try_for_each(|path| strip::run(path, &out_dir)),
+            .try_for_each(|path| strip::run(path, &out_dir, gate)),
         Command::Transform {
             image,
             apply,
             seed,
             out_dir,
-        } => transform::run(&image, apply, seed, &out_dir),
+        } => transform::run(&image, apply, seed, &out_dir, gate),
         Command::Sweep {
             images,
             config,
             out,
             jobs,
-        } => sweep::run(&images, config.as_deref(), &out, jobs),
+        } => sweep::run(&images, config.as_deref(), &out, jobs, gate),
         Command::Pareto { runs, csv, json } => pareto::run(&runs, csv.as_deref(), json),
         Command::Embed {
             image,
             key,
             strength,
             out_dir,
-        } => watermark::embed(&image, key, strength, &out_dir),
+        } => watermark::embed(&image, key, strength, &out_dir, gate),
         Command::Detect {
             image,
             key,
             threshold,
-        } => watermark::detect(&image, key, threshold),
+        } => watermark::detect(&image, key, threshold, gate),
         Command::Calibrate {
             images,
             key,
@@ -198,7 +203,7 @@ fn main() -> Result<()> {
                 null_keys,
                 false_positive_rate: fpr,
             };
-            calibrate::run(&images, &settings, json)
+            calibrate::run(&images, &settings, json, gate)
         }
     }
 }

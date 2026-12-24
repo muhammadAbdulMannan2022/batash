@@ -5,11 +5,11 @@ use batash_metrics::{Plane, compare};
 use batash_watermark::Detector;
 use image::ImageFormat;
 
-use crate::files;
+use crate::{files, gate::Gate};
 
-pub fn embed(path: &Path, key: u64, strength: f64, out_dir: &Path) -> Result<()> {
+pub fn embed(path: &Path, key: u64, strength: f64, out_dir: &Path, gate: &Gate) -> Result<()> {
     check_strength(strength)?;
-    let image = files::open(path)?;
+    let image = gate.open(path)?;
     let marked = batash_watermark::embed(&image, key, strength);
     let mut png = Cursor::new(Vec::new());
     marked.write_to(&mut png, ImageFormat::Png)?;
@@ -19,8 +19,8 @@ pub fn embed(path: &Path, key: u64, strength: f64, out_dir: &Path) -> Result<()>
     Ok(())
 }
 
-pub fn detect(path: &Path, key: u64, threshold: f64) -> Result<()> {
-    let score = Detector::new(&Plane::luma(&files::open(path)?)).score(key);
+pub fn detect(path: &Path, key: u64, threshold: f64, gate: &Gate) -> Result<()> {
+    let score = Detector::new(&Plane::luma(&gate.open(path)?)).score(key);
     let verdict = if score > threshold {
         "DETECTED"
     } else {

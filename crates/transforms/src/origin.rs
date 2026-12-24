@@ -75,9 +75,14 @@ fn names_ai_source(data: &[u8]) -> bool {
 
 /// Finds CBOR `"description": "..."` pairs without decoding the whole manifest.
 fn descriptions(manifest: &[u8]) -> Vec<String> {
+    /// Real files have a handful. A crafted one could hold a million.
+    const MOST: usize = 50;
     const KEY: &[u8] = b"\x6bdescription"; // 0x6b: a text string of 11 bytes
     let mut found: Vec<String> = Vec::new();
     for at in 0..manifest.len() {
+        if found.len() == MOST {
+            break;
+        }
         let Some(rest) = manifest[at..].strip_prefix(KEY) else {
             continue;
         };

@@ -42,29 +42,32 @@ pub fn spectral_summary(plane: &Plane) -> Option<SpectralSummary> {
 
     let mut planner = FftPlanner::new();
     planner.plan_fft_forward(width).process(&mut rows);
-    let mut columns = vec![Complex::default(); rows.len()];
-    for (y, row) in rows.chunks_exact(width).enumerate() {
-        for (x, v) in row.iter().enumerate() {
-            columns[x * height + y] = *v;
-        }
-    }
-    planner.plan_fft_forward(height).process(&mut columns);
-
+    // Columns are copied out one at a time: a second full plane would double
+    // the memory, which matters for large photos.
+    let down = planner.plan_fft_forward(height);
+    let mut scratch = vec![Complex::default(); down.get_inplace_scratch_len()];
+    let mut column = vec![Complex::default(); height];
     let mut bands = [0.0_f64; 3];
-    for (i, v) in columns.iter().enumerate() {
-        // The DC bin is excluded: windowing puts a little of the mean back.
-        if i == 0 {
-            continue;
+    for x in 0..width {
+        for (y, v) in column.iter_mut().enumerate() {
+            *v = rows[y * width + x];
         }
-        let radius = 2.0 * frequency(i / height, width).hypot(frequency(i % height, height));
-        let band = if radius < LOW_EDGE {
-            0
-        } else if radius < MID_EDGE {
-            1
-        } else {
-            2
-        };
-        bands[band] += v.norm_sqr();
+        down.process_with_scratch(&mut column, &mut scratch);
+        for (y, v) in column.iter().enumerate() {
+            // The DC bin is excluded: windowing puts a little of the mean back.
+            if (x, y) == (0, 0) {
+                continue;
+            }
+            let radius = 2.0 * frequency(x, width).hypot(frequency(y, height));
+            let band = if radius < LOW_EDGE {
+                0
+            } else if radius < MID_EDGE {
+                1
+            } else {
+                2
+            };
+            bands[band] += v.norm_sqr();
+        }
     }
 
     let total: f64 = bands.iter().sum();

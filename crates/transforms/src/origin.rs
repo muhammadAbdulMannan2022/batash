@@ -34,18 +34,10 @@ const GENERATOR_KEYS: [&str; 5] = [
 
 pub fn origin_claims(bytes: &[u8], format: Format, parts: &[Part]) -> OriginClaims {
     let mut claims = OriginClaims::default();
-    let mut manifest = Vec::new();
+    let manifest = joined(bytes, format, parts, PartKind::C2pa);
     for part in parts {
         let data = &bytes[part.payload.clone()];
         match part.kind {
-            PartKind::C2pa if format == Format::Jpeg => {
-                // Every segment starts with 8 bytes of numbering. All but the
-                // first then repeat the 8-byte box header.
-                let skip = if manifest.is_empty() { 8 } else { 16 };
-                manifest.extend_from_slice(data.get(skip..).unwrap_or_default());
-            }
-            PartKind::C2pa => manifest.extend_from_slice(data),
-            PartKind::Xmp => claims.ai_generated |= names_ai_source(data),
             PartKind::Text if format == Format::Png => {
                 let key = data.split(|b| *b == 0).next().unwrap_or_default();
                 if let Some(key) = GENERATOR_KEYS.iter().find(|k| k.as_bytes() == key) {
@@ -55,7 +47,9 @@ pub fn origin_claims(bytes: &[u8], format: Format, parts: &[Part]) -> OriginClai
             _ => {}
         }
     }
-    claims.ai_generated |= names_ai_source(&manifest) || !claims.generator_settings.is_empty();
+    claims.ai_generated = names_ai_source(&manifest)
+        || names_ai_source(&joined(bytes, format, parts, PartKind::Xmp))
+        || !claims.generator_settings.is_empty();
     claims.history = descriptions(&manifest);
     claims.pixel_watermark = contains(&manifest, b"c2pa.watermarked")
         || claims
@@ -63,6 +57,30 @@ pub fn origin_claims(bytes: &[u8], format: Format, parts: &[Part]) -> OriginClai
             .iter()
             .any(|h| h.to_lowercase().contains("watermark"));
     claims
+}
+
+/// All contents of one kind, put back together.
+///
+/// A JPEG segment holds at most 64 KB, so larger XMP and JUMBF records are split
+/// over several, each with its own header. Text can be cut in two at the seam,
+/// and looking at the segments one by one would miss it.
+pub fn joined(bytes: &[u8], format: Format, parts: &[Part], kind: PartKind) -> Vec<u8> {
+    let mut out = Vec::new();
+    for part in parts.iter().filter(|p| p.kind == kind) {
+        let data = &bytes[part.payload.clone()];
+        let skip = match kind {
+            _ if format != Format::Jpeg => 0,
+            // 8 bytes of numbering. All but the first segment then repeat the
+            // 8-byte box header.
+            PartKind::C2pa | PartKind::Jumbf if out.is_empty() => 8,
+            PartKind::C2pa | PartKind::Jumbf => 16,
+            // Name (35), identifier (32), full length (4) and offset (4).
+            PartKind::Xmp if data.starts_with(b"http://ns.adobe.com/xmp/extension/\0") => 75,
+            _ => 0,
+        };
+        out.extend_from_slice(data.get(skip..).unwrap_or_default());
+    }
+    out
 }
 
 fn contains(data: &[u8], needle: &[u8]) -> bool {

@@ -98,6 +98,7 @@ pub fn with_long_flags(args: Vec<OsString>) -> Vec<OsString> {
             Some("-find") => "--find".into(),
             Some("-seed") => "--seed".into(),
             Some("-json") => "--json".into(),
+            Some("-policy") => "--policy".into(),
             Some("-force") => "--force".into(),
             Some("-max-mb") => "--max-mb".into(),
             Some("-max-mp") => "--max-mp".into(),

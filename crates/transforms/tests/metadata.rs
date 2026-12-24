@@ -223,3 +223,19 @@ fn existing_files_are_never_overwritten() {
     assert_eq!(std::fs::read(&path).unwrap(), b"first");
     assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
 }
+
+#[test]
+fn any_one_kind_can_be_removed_alone() {
+    use batash_transforms::strip_where;
+    for source in [jpeg(), png(), webp()] {
+        for target in metadata_kinds(&source) {
+            let out = strip_where(&source, |part| part.kind == target).unwrap();
+            let mut expected = metadata_kinds(&source);
+            expected.retain(|kind| *kind != target);
+            assert_eq!(metadata_kinds(&out.bytes), expected);
+        }
+        // Asking to remove everything still leaves a working picture.
+        let all = strip_where(&source, |_| true).unwrap().bytes;
+        assert_eq!(all, strip_bytes(&source).unwrap().bytes);
+    }
+}

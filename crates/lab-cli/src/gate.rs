@@ -7,6 +7,7 @@
 
 use std::{
     cell::Cell,
+    fmt,
     fs::{self, File},
     io::{self, Cursor, IsTerminal, Read, Write},
     path::Path,
@@ -22,18 +23,42 @@ const MB: f64 = 1024.0 * 1024.0;
 const MAX_METADATA: usize = 20 * 1024 * 1024;
 const MAX_PARTS: usize = 10_000;
 
-#[derive(Args, Clone, Copy)]
+#[derive(Args, Clone, Copy, Default)]
 pub struct Limits {
-    /// Largest file to accept, in megabytes
-    #[arg(long, global = true, default_value_t = 50.0, value_parser = positive)]
-    max_mb: f64,
-    /// Largest picture to accept, in megapixels
-    #[arg(long, global = true, default_value_t = 100.0, value_parser = positive)]
-    max_mp: f64,
+    /// Largest file to accept, in megabytes [default: 50]
+    #[arg(long, global = true, value_parser = positive)]
+    max_mb: Option<f64>,
+    /// Largest picture to accept, in megapixels [default: 100]
+    #[arg(long, global = true, value_parser = positive)]
+    max_mp: Option<f64>,
     /// Continue with pictures over the size limits; never overwrites files
     #[arg(long, global = true)]
     force: bool,
 }
+
+impl Limits {
+    pub fn are_given(&self) -> bool {
+        self.max_mb.is_some() || self.max_mp.is_some() || self.force
+    }
+}
+
+/// The picture is over a limit and nobody allowed it.
+#[derive(Debug)]
+pub struct Stopped {
+    pub problems: Vec<String>,
+}
+
+impl fmt::Display for Stopped {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let list = self.problems.join("\n  - ");
+        write!(
+            f,
+            "stopped by the size limits\n  - {list}\n  To continue anyway, add -force"
+        )
+    }
+}
+
+impl std::error::Error for Stopped {}
 
 fn positive(text: &str) -> Result<f64, String> {
     match text.parse::<f64>() {
@@ -43,7 +68,8 @@ fn positive(text: &str) -> Result<f64, String> {
 }
 
 pub struct Gate {
-    limits: Limits,
+    max_mb: f64,
+    max_mp: f64,
     /// Set by `-force`, or by answering "all".
     force: Cell<bool>,
     /// A person is there to answer. Scripts must never wait for one.
@@ -53,9 +79,20 @@ pub struct Gate {
 impl Gate {
     pub fn new(limits: Limits) -> Self {
         Self {
-            limits,
+            max_mb: limits.max_mb.unwrap_or(50.0),
+            max_mp: limits.max_mp.unwrap_or(100.0),
             force: Cell::new(limits.force),
             can_ask: io::stdin().is_terminal() && io::stderr().is_terminal(),
+        }
+    }
+
+    /// A gate that never asks and cannot be forced, for use on servers.
+    pub fn unattended(max_mb: f64, max_mp: f64) -> Self {
+        Self {
+            max_mb,
+            max_mp,
+            force: Cell::new(false),
+            can_ask: false,
         }
     }
 
@@ -74,14 +111,14 @@ impl Gate {
     fn read_checked(&self, path: &Path) -> Result<Vec<u8>> {
         let info = fs::metadata(path)?;
         ensure!(info.is_file(), "it is not a regular file");
-        let mut limit = (self.limits.max_mb * MB) as u64;
+        let mut limit = (self.max_mb * MB) as u64;
         if info.len() > limit {
             self.allow(
                 path,
                 &[format!(
                     "the file is {:.1} MB (limit {} MB)",
                     info.len() as f64 / MB,
-                    self.limits.max_mb
+                    self.max_mb
                 )],
             )?;
             limit = info.len();
@@ -136,7 +173,7 @@ impl Gate {
 
     fn too_large(&self, what: &str, width: u32, height: u32) -> Option<String> {
         let megapixels = f64::from(width) * f64::from(height) / 1e6;
-        (megapixels > self.limits.max_mp).then(|| {
+        (megapixels > self.max_mp).then(|| {
             let megabytes = megapixels * 3e6 / MB;
             let memory = if megabytes < 1024.0 {
                 format!("{megabytes:.0} MB")
@@ -146,7 +183,7 @@ impl Gate {
             format!(
                 "{what} claims {width} x {height}, or {megapixels:.1} megapixels (limit {}); \
                  the pixels alone would take about {memory} of memory",
-                self.limits.max_mp
+                self.max_mp
             )
         })
     }
@@ -181,7 +218,10 @@ impl Gate {
             return Ok(());
         }
         if !self.can_ask {
-            bail!("stopped by the size limits\n  - {list}\n  To continue anyway, add -force");
+            return Err(Stopped {
+                problems: problems.to_vec(),
+            }
+            .into());
         }
         eprint!(
             "\nSTOPPED: {}\n  - {list}\n\

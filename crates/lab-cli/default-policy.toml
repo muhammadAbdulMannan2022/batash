@@ -1,0 +1,26 @@
+# Built-in rules for `batash guard`. Copy and edit this file, then pass it with
+# -policy. Every setting is required, so that nothing is allowed by accident.
+
+# Anything larger, or in another format, is blocked.
+max_file_mb = 50
+max_megapixels = 100
+formats = ["jpeg", "png", "webp"]
+
+# For the next three settings:
+#   "block"  refuse the picture
+#   "clean"  save a copy without it
+#   "allow"  leave it in
+
+# GPS data. Cleaning removes the whole metadata block that contains it.
+location = "clean"
+
+# Data attached after the end of the picture. Some phones attach a short video
+# or an HDR layer to each photo; use "clean" if you expect those.
+hidden_files = "block"
+
+# Camera details, comments, editing history, origin records and anything unknown.
+other_metadata = "clean"
+
+# "block" or "allow". It cannot be "clean": use this to refuse AI pictures, not
+# to hide that they are AI. If cleaning removes the label, the result says so.
+ai_label = "allow"

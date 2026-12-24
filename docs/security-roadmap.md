@@ -31,7 +31,7 @@ Work from top to bottom. Each step builds on the ones above it.
 
 **Stage 1: the gate**
 - [x] 1. Safe limits
-- [ ] 2. `guard` and its rules
+- [x] 2. `guard` and its rules
 - [ ] 3. Hidden data finder
 - [ ] 4. Fuzz testing
 - [ ] 5. Safe rebuild
@@ -100,25 +100,48 @@ A tiny file can claim to be 60,000 × 60,000 pixels and use up all memory. This 
 
 ### 2. `guard` and its rules
 
+**Done.** `guard` checks files and folders against a rules file. It never asks a question, so a server can use it.
+
 ```sh
-batash guard uploads/ -policy company.toml -out clean/
+batash guard uploads/ -out clean/                        # built-in rules
+batash guard uploads/ -policy company.toml -out clean/   # your rules
 ```
+
+The built-in rules are in [default-policy.toml](../crates/lab-cli/default-policy.toml). Copy that file to make your own:
 
 ```toml
-max_file_mb = 20
-max_megapixels = 50
+max_file_mb = 50
+max_megapixels = 100
 formats = ["jpeg", "png", "webp"]
 
-location = "block"        # block, clean or allow
+location = "clean"        # block, clean or allow
 hidden_files = "block"
 other_metadata = "clean"
-ai_label = "allow"
+ai_label = "allow"        # block or allow
 ```
 
-- **Build:** four results (`PASS`, `CLEAN`, `BLOCK`, `ERROR`), each with a reason, plus JSON output.
-- **Exit codes:** 0 when everything passed or was cleaned, 3 when something was blocked, and other values for errors. Scripts can then rely on them.
-- **Watch out:** when in doubt, block. A picture that cannot be checked must never pass.
-- **Done when:** a test covers every rule in all three modes, and an unknown rule name is refused.
+| Result | Meaning | Written to `-out` |
+|---|---|---|
+| `PASS` | Nothing to remove | An exact copy |
+| `CLEAN` | Something was removed | The cleaned copy |
+| `BLOCK` | A rule refused it, or it is not a sound picture | Nothing |
+| `ERROR` | It could not be checked | Nothing |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every picture was accepted |
+| 3 | At least one was blocked, and there were no errors |
+| 1 | At least one could not be checked, or `guard` could not start |
+| 2 | The command was typed wrongly |
+
+- **Rules are strict:** a missing setting or an unknown name is refused, so a typing mistake cannot switch off a check.
+- **`ai_label` cannot be `clean`:** the rule is for refusing AI pictures, not for hiding that they are AI. If cleaning other metadata removes the label, the result says so.
+- **Links are blocked:** a link inside an upload folder could point at any file on the computer.
+- **Output folder:** it cannot be inside an input folder.
+- **Known limits:**
+  - A location inside *compressed* PNG text is not recognised as a location. The `other_metadata` rule still covers that text.
+  - Cleaning EXIF can remove the instruction to rotate a photo. The result says so.
+  - `PASS` means that no rule was broken. It does not mean that the file is safe.
 
 ### 3. Hidden data finder
 

@@ -1,6 +1,6 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, process::ExitCode};
 
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use batash_transforms::Transform;
 use batash_watermark::{DEFAULT_STRENGTH, DEFAULT_THRESHOLD};
 use clap::{CommandFactory, Parser, Subcommand};
@@ -9,6 +9,7 @@ mod calibrate;
 mod compare;
 mod files;
 mod gate;
+mod guard;
 mod inspect;
 mod pareto;
 mod quick;
@@ -96,6 +97,25 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Pass, clean or block pictures by your rules, without asking anything
+    ///
+    /// Only accepted pictures are written to the output folder. The exit code is
+    /// 0 if all were accepted, 3 if some were blocked, and 1 if some could not
+    /// be checked.
+    Guard {
+        /// Files or folders. Everything inside a folder is checked
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// TOML rules; the built-in ones are used without this
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Folder for the accepted pictures
+        #[arg(long)]
+        out: PathBuf,
+        /// Print one JSON object per file
+        #[arg(long)]
+        json: bool,
+    },
     /// Write an 8-bit PNG copy carrying the open test watermark
     Embed {
         image: PathBuf,
@@ -140,20 +160,33 @@ enum Command {
     },
 }
 
-fn main() -> Result<()> {
+fn main() -> Result<ExitCode> {
     let args = quick::with_long_flags(std::env::args_os().collect());
     let command = Cli::command();
     let names: Vec<&str> = command.get_subcommands().map(|c| c.get_name()).collect();
     if args.len() == 1 {
         println!("{}\n\nMore commands: batash --help", quick::HELP);
-        return Ok(());
+        return Ok(ExitCode::SUCCESS);
     }
     if quick::matches(&args, &names) {
-        return quick::run(args);
+        quick::run(args)?;
+        return Ok(ExitCode::SUCCESS);
     }
     let cli = Cli::parse_from(args);
     let gate = &gate::Gate::new(cli.limits);
     match cli.command {
+        Command::Guard {
+            paths,
+            policy,
+            out,
+            json,
+        } => {
+            ensure!(
+                !cli.limits.are_given(),
+                "guard takes its limits from the policy file, and nothing can force it"
+            );
+            return guard::run(&paths, policy.as_deref(), &out, json);
+        }
         Command::Inspect { images, json } => images
             .iter()
             .try_for_each(|path| inspect::run(path, json, gate)),
@@ -205,5 +238,6 @@ fn main() -> Result<()> {
             };
             calibrate::run(&images, &settings, json, gate)
         }
-    }
+    }?;
+    Ok(ExitCode::SUCCESS)
 }

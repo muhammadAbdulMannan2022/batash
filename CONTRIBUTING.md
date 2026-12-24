@@ -26,7 +26,7 @@ cargo run -- photo.webp
 
 | Folder | What is inside |
 |---|---|
-| [crates/lab-cli](crates/lab-cli) | The `batash` command. The short flags are in `quick.rs` |
+| [crates/lab-cli](crates/lab-cli) | The `batash` command. The short flags are in `quick.rs`, the size limits in `gate.rs`, and the upload rules in `guard.rs` |
 | [crates/transforms](crates/transforms) | Finding and removing metadata; noise, blur, crop, JPEG and more |
 | [crates/watermark](crates/watermark) | The open test watermark |
 | [crates/metrics](crates/metrics) | Picture quality and fingerprints |

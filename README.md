@@ -54,6 +54,19 @@ batash -mark 42 -t jpeg:60 -find 42 a.png  # hide a mark, attack it, look for it
 
 JPEG, PNG and WebP are supported. **Your originals are never changed, and existing files are never overwritten.**
 
+## Guard an upload folder
+
+`guard` checks pictures by your rules and never stops to ask, so a server can use it.
+
+```sh
+batash guard uploads/ -out clean/                        # built-in rules
+batash guard uploads/ -policy company.toml -out clean/   # your rules
+```
+
+Each file gets `PASS`, `CLEAN`, `BLOCK` or `ERROR`, with the reason. Only accepted pictures reach `clean/`. The exit code is 0 when all were accepted, 3 when some were blocked, and 1 when some could not be checked. Add `-json` for one result per line.
+
+To write your own rules, start from [default-policy.toml](crates/lab-cli/default-policy.toml). `PASS` means that no rule was broken, not that a file is free of malware.
+
 ## Good to know
 
 - **Oversized pictures are stopped, not opened.** A tiny file can claim to be a gigantic picture and freeze a computer. Batash shows the problem and asks what to do. In scripts it stops, unless you add `-force`.
@@ -86,6 +99,7 @@ On 24 test photos, Batash's own watermark survived every noise, blur and compres
 
 | Command | What it does |
 |---|---|
+| `guard` | Pass, clean or block pictures by a rules file |
 | `inspect` | Full technical report on a picture |
 | `strip` | Metadata-free copies, saved in `artifacts/` |
 | `compare` | PSNR, SSIM and MS-SSIM between two pictures |
